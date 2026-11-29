@@ -21,7 +21,18 @@ color-scheme:light dark;
 --content-width:min(100% - 32px,600px)}
 
 /* Dark theme tokens (Adwaita dark window = #242424) */
-@media(prefers-color-scheme:dark){:root{--window-bg:#242424;--window-fg:#fff;--dim-fg:rgb(255 255 255/.6);--card-bg:rgb(255 255 255/.08);--card-hover:rgb(255 255 255/.12);--card-active:rgb(255 255 255/.18);--headerbar-bg:#303030;--headerbar-shade:rgb(0 0 0/.36);--border:rgb(255 255 255/.12);--accent-fg:#78aeed;--accent-soft:rgb(120 174 237/.2)}}
+@media(prefers-color-scheme:dark){
+:root{--window-bg:#121212;
+--window-fg:#fff;
+--dim-fg:rgb(255 255 255/.6);
+--card-bg:rgb(255 255 255/.08);
+--card-hover:rgb(255 255 255/.12);
+--card-active:rgb(255 255 255/.18);
+--headerbar-bg:#151515;
+--headerbar-shade:rgb(0 0 0/.36);
+--border:rgb(255 255 255/.12);
+--accent-fg:#1a5fb4ff;
+--accent-soft:rgb(120 174 237/.2)}}
 
 /* Follow OS accent color when supported by the browser */
 @supports(color:AccentColor){:root{--accent-bg:AccentColor;--accent-fg:AccentColor;--accent-soft:color-mix(in srgb,AccentColor 18%,transparent)}}
