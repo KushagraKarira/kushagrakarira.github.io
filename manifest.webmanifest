@@ -1,0 +1,36 @@
+{
+  "name": "Kushagra Karira",
+  "short_name": "Kushagra",
+  "description": "The personal website, blog, and portfolio of Kushagra Karira.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#1a5fb4",
+  "background_color": "#000000",
+  "categories": ["design", "developer", "personal", "blog", "portfolio"],
+  "shortcuts": [
+    {
+      "name": "Poems",
+      "url": "/Poems",
+      "description": "A collection of original poems.",
+      "icons": [{ "src": "/images/icons/pen.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Blog",
+      "url": "/Blog",
+      "description": "Stories, guides, and thoughts.",
+      "icons": [{ "src": "/images/icons/blog.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Gallery",
+      "url": "/Gallery",
+      "description": "A showcase of graphic design work.",
+      "icons": [{ "src": "/images/icons/grid.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ],
+  "icons": [
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

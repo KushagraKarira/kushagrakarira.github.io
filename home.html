@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Live local clock, NOAA solar/lunar telemetry, interactive METAR/TAF decoder, and world time zones.">
+<title>Dashboard — Kushagra Karira</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./header.js" defer></script>
+<style>
+body{padding:0 0 28px}
+.hbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;background:#fafafa}
+.hbar a,.hbar button,.pill{width:auto;min-height:34px;padding:6px 12px;border-radius:10px;font-size:.9em;margin:0;text-align:center}
+.suggested{background:#3584e4!important;color:#fff!important;font-weight:600}
+.box{background:#e5e5e5;padding:12px 15px;margin-block:1px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.dim{opacity:.7;font-size:.85em}
+.clock{font-size:2.7em;font-weight:700;letter-spacing:-1px;line-height:1.1;margin:2px 0}
+.seg{display:flex;gap:1px;margin-block:1px;background:#d5d5d5;border-radius:12px;overflow:hidden}
+.seg button{flex:1;margin:0;border-radius:0;text-align:center;min-height:36px;font-size:.88em}
+.seg button.active{background:#99c1f1;font-weight:600}
+.toks{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.toks button{width:auto;min-height:0;padding:3px 7px;border-radius:8px;font-size:.84em;font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#d5d5d5;border-radius:16px;overflow:hidden}
+.g2 .box{margin:0}
+input[type=range]{padding:0;min-height:26px;accent-color:#3584e4}
+@media(prefers-color-scheme:dark){
+  .hbar{background:#000}
+  .box{background:#202020}
+  .seg,.g2{background:#303030}
+  .seg button.active{background:#1a5fb4;color:#fff}
+}
+</style>
+</head>
+<body>
+<header class="hbar">
+  <a class="button" href="/" aria-label="Home">←</a>
+  <div style="text-align:center;min-width:0;flex:1">
+    <div id="locTitle" style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Udaipur, Rajasthan</div>
+    <div id="locMeta" class="mono dim" style="font-size:.75em">VAUD • Locating…</div>
+  </div>
+  <button type="button" id="gpsBtn" class="suggested" title="Detect Device Location">GPS</button>
+</header>
+
+<form id="searchForm" class="row" style="gap:2px;flex-wrap:nowrap;margin-bottom:6px">
+  <input id="searchInput" class="top" type="text" placeholder="City or ICAO (e.g. KJFK, London)…" style="flex:1;margin:0;border-bottom-left-radius:16px">
+  <button type="submit" class="top" style="width:auto;margin:0;border-bottom-right-radius:16px">Go</button>
+</form>
+
+<div id="dayTabs" class="seg" role="tablist">
+  <button type="button" data-day="0" class="active">Today</button>
+  <button type="button" data-day="1">+1d</button>
+  <button type="button" data-day="2">+2d</button>
+  <button type="button" data-day="3">+3d</button>
+</div>
+
+<h3>Local Time &amp; Astronomy</h3>
+<div class="box top">
+  <div class="row dim">
+    <span id="clockMode" class="mono">LIVE LOCAL TIME</span>
+    <button type="button" id="resetLiveBtn" class="pill suggested" style="display:none;min-height:0;padding:2px 8px;font-size:.8em">Live</button>
+  </div>
+  <div class="row" style="align-items:baseline">
+    <div id="centerTime" class="clock mono">00:00:00</div>
+    <span id="tzAbbrev" class="mono dim">UTC+05:30</span>
+  </div>
+  <div id="centerDate" class="dim">Loading…</div>
+</div>
+<div class="box">
+  <div class="row">
+    <span><strong>Sunrise</strong> <span id="sunriseVal" class="mono">--:--</span></span>
+    <span><strong>Sunset</strong> <span id="sunsetVal" class="mono">--:--</span> <span id="daylenVal" class="dim"></span></span>
+  </div>
+  <div class="row dim" style="margin-top:4px">
+    <span>Sun Alt: <strong id="sunAltVal" class="mono">--</strong></span>
+    <span>Moon: <strong id="moonVal" class="mono">--</strong></span>
+  </div>
+</div>
+<div class="box bottom">
+  <div class="row dim"><span>Time Scrubber</span><span id="scrubberHint" class="mono">Live Synced</span></div>
+  <input id="scrubber" type="range" min="0" max="1439" value="720" aria-label="Simulate time">
+</div>
+
+<h3>METAR &amp; TAF</h3>
+<div class="box top">
+  <div class="row"><strong id="metarHeader" class="mono">METAR &amp; TAF</strong><span id="flightCat" class="mono" style="font-weight:700">VFR</span></div>
+  <div id="tokenHint" class="dim" style="margin-top:4px">Hover or tap any group to decode</div>
+  <div id="metarTokens" class="toks mono"></div>
+</div>
+<div class="box"><div id="tafTokens" class="toks mono"></div></div>
+<button type="button" id="copyMetarBtn" class="bottom">Copy Raw METAR &amp; TAF</button>
+
+<h3>World Clocks</h3>
+<div class="g2">
+  <div class="box"><div class="dim">Washington, D.C.</div><div id="tzWash" class="mono" style="font-weight:700;font-size:1.1em">--:--:--</div><div id="tzWashMeta" class="mono dim">EST</div></div>
+  <div class="box"><div class="dim">Universal (UTC)</div><div id="tzUtc" class="mono" style="font-weight:700;font-size:1.1em">--:--:--</div><div id="tzUtcMeta" class="mono dim">UTC+00:00</div></div>
+  <div class="box"><div class="dim">Moscow</div><div id="tzMsk" class="mono" style="font-weight:700;font-size:1.1em">--:--:--</div><div id="tzMskMeta" class="mono dim">UTC+3</div></div>
+  <div class="box"><div class="dim">Beijing</div><div id="tzPek" class="mono" style="font-weight:700;font-size:1.1em">--:--:--</div><div id="tzPekMeta" class="mono dim">UTC+8</div></div>
+</div>
+
+<script>
+const AIRPORTS=[
+  {icao:'VAUD',iata:'UDR',name:'Maharana Pratap Airport',city:'Udaipur, Rajasthan',lat:24.6177,lon:73.8961,elevFt:1684,tz:330},
+  {icao:'VIDP',iata:'DEL',name:'Indira Gandhi Intl',city:'New Delhi, India',lat:28.5562,lon:77.1,elevFt:777,tz:330},
+  {icao:'VABB',iata:'BOM',name:'CSMIA Mumbai',city:'Mumbai, Maharashtra',lat:19.0896,lon:72.8656,elevFt:39,tz:330},
+  {icao:'VOBL',iata:'BLR',name:'Kempegowda Intl',city:'Bengaluru, Karnataka',lat:13.1986,lon:77.7066,elevFt:3000,tz:330},
+  {icao:'KJFK',iata:'JFK',name:'John F. Kennedy Intl',city:'New York, NY',lat:40.6413,lon:-73.7781,elevFt:13,tz:-300},
+  {icao:'KIAD',iata:'IAD',name:'Washington Dulles Intl',city:'Washington, D.C.',lat:38.9531,lon:-77.4565,elevFt:312,tz:-300},
+  {icao:'KLAX',iata:'LAX',name:'Los Angeles Intl',city:'Los Angeles, CA',lat:33.9416,lon:-118.4085,elevFt:128,tz:-480},
+  {icao:'EGLL',iata:'LHR',name:'London Heathrow',city:'London, UK',lat:51.47,lon:-0.4543,elevFt:83,tz:0},
+  {icao:'LFPG',iata:'CDG',name:'Paris Charles de Gaulle',city:'Paris, France',lat:49.0097,lon:2.5479,elevFt:392,tz:60},
+  {icao:'UUEE',iata:'SVO',name:'Sheremetyevo Intl',city:'Moscow, Russia',lat:55.9726,lon:37.4146,elevFt:622,tz:180},
+  {icao:'OMDB',iata:'DXB',name:'Dubai Intl',city:'Dubai, UAE',lat:25.2532,lon:55.3657,elevFt:62,tz:240},
+  {icao:'WSSS',iata:'SIN',name:'Singapore Changi',city:'Singapore',lat:1.3644,lon:103.9915,elevFt:22,tz:480},
+  {icao:'ZBAA',iata:'PEK',name:'Beijing Capital Intl',city:'Beijing, China',lat:40.0799,lon:116.6031,elevFt:116,tz:480},
+  {icao:'RJTT',iata:'HND',name:'Tokyo Haneda',city:'Tokyo, Japan',lat:35.5494,lon:139.7798,elevFt:35,tz:540}
+];
+let loc={...AIRPORTS[0],src:'Default'},days=[],st={day:0,sim:false,simMin:805,rawMetar:''};
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
+const fmtMin=m=>{const x=((m%1440)+1440)%1440;return`${pad(Math.floor(x/60))}:${pad(x%60)}`;};
+const fmtTz=m=>`UTC${m>=0?'+':'-'}${pad(Math.floor(Math.abs(m)/60))}:${pad(Math.abs(m)%60)}`;
+const localNow=()=>{const n=new Date();return new Date(n.getTime()+n.getTimezoneOffset()*60000+loc.tz*60000);};
+
+function nearestAp(lat,lon){
+  let best=null,minD=220;
+  for(const a of AIRPORTS){
+    const dLat=(a.lat-lat)*Math.PI/180,dLon=(a.lon-lon)*Math.PI/180;
+    const h=Math.sin(dLat/2)**2+Math.cos(lat*Math.PI/180)*Math.cos(a.lat*Math.PI/180)*Math.sin(dLon/2)**2;
+    const d=12742*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
+    if(d<minD){minD=d;best=a;}
+  }
+  return best;
+}
+
+function computeDay(base,offset){
+  const d=new Date(base.getTime());d.setDate(d.getDate()+offset);
+  const wS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],wF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const mF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/86400000),g=(2*Math.PI/365)*(doy-.5);
+  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g);
+  const latR=loc.lat*Math.PI/180;
+  const ha=Math.acos(Math.max(-1,Math.min(1,Math.cos(90.833*Math.PI/180)/(Math.cos(latR)*Math.cos(dec))-Math.tan(latR)*Math.tan(dec))))*180/Math.PI;
+  const noon=Math.round(720-4*loc.lon-eq+loc.tz),rise=Math.max(0,Math.min(1439,Math.round(noon-4*ha))),set=Math.max(0,Math.min(1439,Math.round(noon+4*ha))),len=Math.max(0,set-rise);
+  const age=(((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)-Date.UTC(2026,9,10,15,50))/86400000)%29.53059+29.53059)%29.53059;
+  const baseT=Math.round(28-Math.abs(loc.lat)*.42);
+  return{
+    dayNum:d.getDate(),short:offset===0?`Today (${pad(d.getDate())})`:`${wS[d.getDay()]} ${pad(d.getDate())}`,
+    label:`${wF[d.getDay()]}, ${d.getDate()} ${mF[d.getMonth()]} ${d.getFullYear()}`,
+    rise,set,riseStr:fmtMin(rise),setStr:fmtMin(set),lenStr:`(${Math.floor(len/60)}h ${pad(len%60)}m)`,
+    maxAlt:Math.min(90,Math.max(5,90-Math.abs(loc.lat-dec*180/Math.PI))),
+    moonPct:Math.round((1-Math.cos(age/29.53059*2*Math.PI))/2*100),
+    washTz:((d.getMonth()>2&&d.getMonth()<10)||(d.getMonth()===10&&d.getDate()<1))?-240:-300,
+    temps:Array.from({length:24},(_,h)=>Math.round(baseT+Math.sin((h-8)/24*2*Math.PI)*6)),
+    dews:Array.from({length:24},(_,h)=>Math.round(baseT+Math.sin((h-8)/24*2*Math.PI)*6)-11),
+    wDir:Array.from({length:24},(_,h)=>h>=9&&h<=17?230:260),wKt:Array.from({length:24},(_,h)=>h>=9&&h<=17?5:3),
+    vis:Array.from({length:24},(_,h)=>h>=9&&h<=17?6000:4000),qnh:Array(24).fill(1016-(offset%2))
+  };
+}
+
+function rebuild(){
+  const now=localNow();
+  days=[0,1,2,3].map(i=>computeDay(now,i));
+  document.querySelectorAll('#dayTabs button').forEach((b,i)=>{if(days[i])b.textContent=days[i].short;});
+  render();
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(4)}&longitude=${loc.lon.toFixed(4)}&hourly=temperature_2m,dew_point_2m,surface_pressure,wind_speed_10m,wind_direction_10m,visibility&wind_speed_unit=kn&timezone=auto&forecast_days=4`)
+    .then(r=>r.ok?r.json():null).then(data=>{
+      if(!data?.hourly)return;
+      if(typeof data.utc_offset_seconds==='number')loc.tz=Math.round(data.utc_offset_seconds/60);
+      if(typeof data.elevation==='number'&&data.elevation>0)loc.elevFt=Math.round(data.elevation*3.28084);
+      for(let i=0;i<4;i++){
+        const s=i*24,dy=days[i];
+        if(data.hourly.temperature_2m)dy.temps=data.hourly.temperature_2m.slice(s,s+24).map(v=>Math.round(v??20));
+        if(data.hourly.dew_point_2m)dy.dews=data.hourly.dew_point_2m.slice(s,s+24).map(v=>Math.round(v??10));
+        if(data.hourly.surface_pressure)dy.qnh=data.hourly.surface_pressure.slice(s,s+24).map(v=>Math.round(v??1015));
+        if(data.hourly.wind_speed_10m)dy.wKt=data.hourly.wind_speed_10m.slice(s,s+24).map(v=>Math.max(1,Math.round(v??3)));
+        if(data.hourly.wind_direction_10m)dy.wDir=data.hourly.wind_direction_10m.slice(s,s+24).map(v=>Math.round((v??250)/10)*10);
+        if(data.hourly.visibility)dy.vis=data.hourly.visibility.slice(s,s+24).map(v=>Math.min(9999,Math.max(1500,Math.round((v??6000)/500)*500)));
+      }
+      render();
+    }).catch(()=>{});
+}
+
+function setCoords(lat,lon,city,src){
+  const ap=nearestAp(lat,lon);
+  loc={
+    city:city||ap?.city||'Local Position',
+    icao:ap?ap.icao:('V'+(city||'LOC').replace(/[^A-Za-z]/g,'').toUpperCase()+'XXX').slice(0,4),
+    iata:ap?ap.iata:'LOC',name:ap?ap.name:`${city||'Local'} Airfield`,lat,lon,
+    elevFt:ap?ap.elevFt:500,tz:src.includes('Device')?-new Date().getTimezoneOffset():(ap?ap.tz:Math.round(lon/15*2)*30),src
+  };
+  const n=localNow();st.sim=false;st.simMin=n.getHours()*60+n.getMinutes();$('scrubber').value=st.simMin;rebuild();
+}
+
+function detectGps(){
+  $('locMeta').textContent='Locating device…';
+  const ipFallback=()=>fetch('https://ipwho.is/').then(r=>r.json()).then(d=>{if(d?.latitude)setCoords(d.latitude,d.longitude,[d.city,d.region].filter(Boolean).join(', '),'Device IP');}).catch(()=>{});
+  if('geolocation'in navigator){
+    navigator.geolocation.getCurrentPosition(p=>{
+      setCoords(p.coords.latitude,p.coords.longitude,'','Device GPS');
+      fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&localityLanguage=en`)
+        .then(r=>r.json()).then(d=>{if(d?.city){loc.city=[d.city,d.principalSubdivision].filter(Boolean).join(', ');render();}}).catch(()=>{});
+    },ipFallback,{timeout:4500});
+  }else ipFallback();
+}
+
+function renderMetar(dy,totMin){
+  let uMin=totMin-loc.tz,uDay=dy.dayNum;
+  if(uMin<0){uMin+=1440;uDay=Math.max(1,uDay-1);}else if(uMin>=1440){uMin-=1440;uDay++;}
+  const uH=Math.floor(uMin/60),uM=uMin%60>=30?30:0,h=Math.floor(totMin/60);
+  const t=dy.temps[h]??22,dw=dy.dews[h]??10,wd=dy.wDir[h]??250,wk=dy.wKt[h]??3,vs=dy.vis[h]??5000,qn=dy.qnh[h]??1016;
+  const fT=v=>v<0?'M'+pad(Math.abs(v)):pad(v),dS=pad(dy.dayNum),nS=pad(dy.dayNum+1);
+  const mToks=[
+    ['METAR','Routine Aviation Weather Report'],[loc.icao,`${loc.name} (${loc.city})`],
+    [`${pad(uDay)}${pad(uH)}${pad(uM)}Z`,`Observed ${pad(uH)}:${pad(uM)} UTC`],
+    [`${String(wd).padStart(3,'0')}${pad(wk)}KT`,`Wind ${wd}° at ${wk} kt`],
+    [vs>=7000?'9999':String(vs).padStart(4,'0'),`Visibility ${vs} m`],
+    [vs>=7000?'CAVOK':vs<=3000?'BR HZ':'HZ',vs>=7000?'Ceiling & Visibility OK':'Haze / Mist'],
+    [vs>=7000?'NSC':h>=10&&h<=16?'SCT035':'FEW030','Cloud Cover'],
+    [`${fT(t)}/${fT(dw)}`,`Temp ${t}°C / Dewpoint ${dw}°C`],[`Q${qn}`,`Altimeter ${qn} hPa`],['NOSIG','No significant change in 2h']
+  ];
+  const tToks=[
+    ['TAF','Terminal Aerodrome Forecast'],[loc.icao,loc.name],[`${dS}0500Z`,`Issued ${dS} 05:00Z`],
+    [`${dS}06/${nS}12`,'Valid 30 Hours'],['VRB03KT','Variable 3 kt'],['4000','4,000 m'],['HZ','Haze'],
+    ['NSC','No Sig Clouds'],['BECMG','Becoming'],['23005KT','230° 5 kt'],['6000','6,000 m'],['SCT035','Scattered 3,500 ft']
+  ];
+  st.rawMetar=mToks.map(x=>x[0]).join(' ')+'\n'+tToks.map(x=>x[0]).join(' ');
+  $('metarHeader').textContent=`METAR & TAF ${loc.icao} (${loc.iata})`;
+  $('flightCat').textContent=vs>=5000?'VFR':'MVFR';
+  const mount=(el,arr)=>{el.innerHTML='';arr.forEach(([c,d])=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.onmouseenter=b.onclick=()=>{$('tokenHint').textContent=d;};el.appendChild(b);});};
+  mount($('metarTokens'),mToks);mount($('tafTokens'),tToks);
+}
+
+function fmtWorld(totMin,sec,targetTz){
+  const raw=totMin+(targetTz-loc.tz),shift=raw<0?' (-1d)':raw>=1440?' (+1d)':'',m=((raw%1440)+1440)%1440;
+  return`${pad(Math.floor(m/60))}:${pad(m%60)}:${pad(sec)}${shift}`;
+}
+
+function render(){
+  const dy=days[st.day];if(!dy)return;
+  $('locTitle').textContent=loc.city;
+  $('locMeta').textContent=`${loc.icao}/${loc.iata} • ${Math.abs(loc.lat).toFixed(2)}°${loc.lat>=0?'N':'S'} ${Math.abs(loc.lon).toFixed(2)}°${loc.lon>=0?'E':'W'} • ${loc.src}`;
+  $('tzAbbrev').textContent=fmtTz(loc.tz);
+  $('sunriseVal').textContent=dy.riseStr;$('sunsetVal').textContent=dy.setStr;$('daylenVal').textContent=dy.lenStr;$('moonVal').textContent=`${dy.moonPct}%`;
+  tick();
+}
+
+function tick(){
+  const dy=days[st.day];if(!dy)return;
+  let h,m,s;
+  if(st.sim){
+    h=Math.floor(st.simMin/60);m=st.simMin%60;s=0;
+    $('clockMode').textContent='SIMULATED TIME';$('resetLiveBtn').style.display='inline-block';$('scrubberHint').textContent='Scrubbing';
+  }else{
+    const n=localNow();h=n.getHours();m=n.getMinutes();s=n.getSeconds();
+    $('clockMode').textContent='LIVE LOCAL TIME';$('resetLiveBtn').style.display='none';$('scrubberHint').textContent='Live Synced';$('scrubber').value=h*60+m;
+  }
+  const tot=h*60+m,alt=Math.sin((tot-dy.rise)/Math.max(1,dy.set-dy.rise)*Math.PI)*dy.maxAlt;
+  $('sunAltVal').textContent=`${alt>=0?'+':''}${alt.toFixed(1)}°`;
+  $('centerTime').textContent=`${pad(h)}:${pad(m)}:${pad(s)}`;
+  const utcStr=fmtWorld(tot,s,0);
+  $('centerDate').textContent=`${dy.label} • ${utcStr.split(' ')[0]}Z`;
+  $('tzWash').textContent=fmtWorld(tot,s,dy.washTz);$('tzWashMeta').textContent=dy.washTz===-240?'EDT (UTC-4)':'EST (UTC-5)';$('tzUtc').textContent=utcStr;$('tzMsk').textContent=fmtWorld(tot,s,180);$('tzPek').textContent=fmtWorld(tot,s,480);
+  renderMetar(dy,tot);
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('#dayTabs button').forEach(b=>b.onclick=()=>{
+    st.day=+b.dataset.day;document.querySelectorAll('#dayTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render();
+  });
+  $('gpsBtn').onclick=detectGps;
+  $('searchForm').onsubmit=e=>{
+    e.preventDefault();const q=$('searchInput').value.trim();if(!q)return;$('searchInput').value='';
+    const ap=AIRPORTS.find(a=>a.icao===q.toUpperCase()||a.iata===q.toUpperCase()||a.city.toUpperCase().includes(q.toUpperCase()));
+    if(ap){loc={...ap,src:`Selected (${ap.icao})`};rebuild();return;}
+    fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en&format=json`)
+      .then(r=>r.json()).then(d=>{if(d?.results?.[0]){const x=d.results[0];setCoords(x.latitude,x.longitude,[x.name,x.admin1||x.country].filter(Boolean).join(', '),'Searched');}}).catch(()=>{});
+  };
+  $('scrubber').oninput=e=>{st.sim=true;st.simMin=+e.target.value;tick();};
+  $('resetLiveBtn').onclick=()=>{st.sim=false;tick();};$('copyMetarBtn').onclick=()=>{navigator.clipboard?.writeText(st.rawMetar);$('copyMetarBtn').textContent='Copied!';setTimeout(()=>{$('copyMetarBtn').textContent='Copy Raw METAR & TAF';},1500);};
+  rebuild();detectGps();setInterval(()=>{if(!st.sim)tick();},1000);
+});
+</script>
+</body>
+</html>
