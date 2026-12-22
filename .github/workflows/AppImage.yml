@@ -5,6 +5,10 @@ on:
     paths:
       - 'index.html'
       - '.github/workflows/AppImage.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   release:
@@ -12,46 +16,44 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@main
+        uses: actions/checkout@v4
 
-      - name: Fix Dependencies
-        run: sudo apt install fuse libfuse2
-
-      - name: Prepare AppImage
+      - name: Install dependencies
         run: |
-          sudo apt-get install nodejs npm wget
+          sudo apt-get update
+          sudo apt-get install -y fuse libfuse2 wget
+
+      - name: Build AppImage
+        run: |
           npm install -g appnativefy
           appnativefy --name "Kushagra Karira" --url "https://kushagrakarira.com/" --favicon
 
-      - name: Upload a Build Artifact
-        uses: actions/upload-artifact@main
+      - name: Locate AppImage
+        id: artifact
+        run: |
+          APPIMAGE_PATH="$(find /home/runner/appnativefy "$PWD" -maxdepth 3 -name 'Kushagra-Karira-x86_64.AppImage' -print -quit)"
+          if [ -z "$APPIMAGE_PATH" ]; then
+            echo "AppImage not found" >&2
+            exit 1
+          fi
+          echo "path=$APPIMAGE_PATH" >> "$GITHUB_OUTPUT"
+          echo "date=$(date +'%Y%m%d')" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
         with:
           name: Kushagra-Karira-x86_64.AppImage
-          path: /home/runner/appnativefy/Kushagra-Karira-x86_64.AppImage
+          path: ${{ steps.artifact.outputs.path }}
 
-      - name: Get current date
-        id: get_date
-        run: echo "::set-output name=date::$(date +'%Y%m%d')"
-
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@main
+      - name: Publish GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ steps.get_date.outputs.date }}
-          release_name: Release ${{ steps.get_date.outputs.date }}
-          body: |
-            Test upload-to-github-release works with `actions/create-release`
-          draft: false
-          prerelease: false
-
-      - name: Upload to GitHub Release
-        uses: xresloader/upload-to-github-release@main
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          file: "/home/runner/appnativefy/Kushagra-Karira-x86_64.AppImage"
-          release_id: ${{ steps.create_release.outputs.id }}
-          overwrite: true
-          verbose: true
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.artifact.outputs.date }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${{ steps.artifact.outputs.path }}" --clobber
+          else
+            gh release create "$TAG" "${{ steps.artifact.outputs.path }}" \
+              --title "Release $TAG" \
+              --notes "Automated AppImage build for kushagrakarira.com."
+          fi

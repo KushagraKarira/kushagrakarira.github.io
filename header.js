@@ -5,7 +5,7 @@
   const base = inSubdir ? '../' : './';
   const head = document.head;
 
-  // 1. Uniform SEO, Canonical, Open Graph & PWA Head Injection
+  // 1. Uniform SEO, Canonical, Open Graph & PWA Head Injection (fallback when static tags are absent)
   const title = document.title || 'Kushagra Karira';
   const desc = head.querySelector('meta[name="description"]')?.content || 'Developer, Designer & MBA';
   const cleanPath = pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
@@ -20,15 +20,16 @@
 
   ensureTag('link[rel="canonical"]', 'link', { rel: 'canonical', href: canonicalUrl });
   ensureTag('meta[name="author"]', 'meta', { name: 'author', content: 'Kushagra Karira' });
-  ensureTag('meta[name="theme-color"]', 'meta', { name: 'theme-color', content: '#00a0fc' });
+  ensureTag('meta[name="theme-color"]', 'meta', { name: 'theme-color', content: '#3584e4' });
   ensureTag('link[rel="icon"]', 'link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' });
-  ensureTag('link[rel="apple-touch-icon"]', 'link', { rel: 'apple-touch-icon', href: `${base}icon.png` });
-  ensureTag('link[rel="manifest"]', 'link', { rel: 'manifest', href: `${base}manifest.webmanifest`, crossorigin: 'use-credentials' });
+  ensureTag('link[rel="apple-touch-icon"]', 'link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` });
+  ensureTag('link[rel="manifest"]', 'link', { rel: 'manifest', href: `${base}manifest.webmanifest` });
   ensureTag('meta[property="og:site_name"]', 'meta', { property: 'og:site_name', content: 'Kushagra Karira' });
   ensureTag('meta[property="og:type"]', 'meta', { property: 'og:type', content: inSubdir ? 'article' : 'website' });
   ensureTag('meta[property="og:title"]', 'meta', { property: 'og:title', content: title });
   ensureTag('meta[property="og:description"]', 'meta', { property: 'og:description', content: desc });
   ensureTag('meta[property="og:url"]', 'meta', { property: 'og:url', content: canonicalUrl });
+  ensureTag('meta[property="og:image"]', 'meta', { property: 'og:image', content: 'https://kushagrakarira.com/icon.png' });
   ensureTag('meta[name="twitter:card"]', 'meta', { name: 'twitter:card', content: 'summary' });
 
   // 2. Service Worker Registration
