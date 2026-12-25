@@ -68,10 +68,6 @@ body{max-width:1440px!important;margin:0 auto;padding:0 12px 24px}
 .cal-day{padding:4px 0;border-radius:7px}
 .cal-day.today{background:var(--accent);color:var(--on-accent);font-weight:700}
 .cal-day.other{opacity:.28}
-.dock{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.dock a{text-align:center;padding:8px 6px;border-radius:10px;background:var(--surface);font-size:.84em;font-weight:600;margin:0;min-height:0}
-.bk-row{display:flex;gap:6px}
-.bk-row button{flex:1;min-height:30px;padding:4px 8px;border-radius:8px;font-size:.8em;text-align:center;margin:0}
 .todo-list{display:flex;flex-direction:column;gap:5px}
 .todo-item{display:flex;align-items:center;gap:8px;background:var(--surface);padding:6px 9px;border-radius:10px;font-size:.86em}
 .todo-item input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent);flex-shrink:0}
@@ -101,6 +97,8 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
 
   <div class="hgrp">
     <span id="netStatus" class="mono dim" style="font-size:.76em"><span class="dot open"></span>Online</span>
+    <button type="button" id="btnBackup" title="Export drafts, todos, scratchpad & location">Backup</button>
+    <button type="button" id="btnRestore" title="Restore workspace from backup file">Restore</button>
     <button type="button" id="gpsBtn" class="suggested" title="Detect Device Location">GPS</button>
     <button type="button" id="wakeBtn" title="Keep screen awake">Wake</button>
     <button type="button" id="fsBtn" title="Fullscreen (F)">⛶</button>
@@ -110,7 +108,7 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
 <input id="restoreInput" class="sr-only" type="file" accept=".json,application/json">
 
 <main class="bento">
-  <!-- COLUMN 1: TIME, ASTRONOMY, MINI CALENDAR, FOCUS & WORKSPACE -->
+  <!-- COLUMN 1: TIME, ASTRONOMY, MINI CALENDAR & FOCUS -->
   <div class="col">
     <section class="card">
       <div class="chead">
@@ -166,22 +164,6 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
           <button type="button" id="pomoReset">Reset</button>
           <button type="button" id="pomoPreset" title="Toggle 25m / 5m">5m</button>
         </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="chead">
-        <span>Workspace Suite</span>
-        <span id="syncMeta" class="mono">Updated --:--</span>
-      </div>
-      <div class="dock">
-        <a class="button" href="/MD">MD2PDF</a>
-        <a class="button" href="/PDF">PDF Studio</a>
-        <a class="button" href="/">All Tools</a>
-      </div>
-      <div class="bk-row">
-        <button type="button" id="btnBackup" title="Export drafts, todos, scratchpad & location">Backup .json</button>
-        <button type="button" id="btnRestore" title="Restore workspace from backup file">Restore .json</button>
       </div>
     </section>
   </div>
@@ -266,6 +248,7 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
       <div class="chead">
         <span>Scratchpad</span>
         <div class="hgrp">
+          <button type="button" id="sendMdBtn" class="suggested" style="width:auto;min-height:0;padding:2px 8px;margin:0;border-radius:6px;font-size:.9em" title="Open scratchpad as a new draft in MD2PDF">→ MD</button>
           <button type="button" id="copyScratchBtn" style="width:auto;min-height:0;padding:2px 7px;margin:0;border-radius:6px;font-size:.9em">Copy</button>
           <button type="button" id="clearScratchBtn" style="width:auto;min-height:0;padding:2px 7px;margin:0;border-radius:6px;font-size:.9em">Clear</button>
         </div>
@@ -364,7 +347,6 @@ function evalCalc(){
   const raw=$('calcInput').value.trim(),out=$('calcRes');
   if(!raw){out.textContent='—';out.dataset.val='';return;}
 
-  // Currency conversion: "250 USD", "100 EUR to INR", "10000 INR to USD"
   const fxM=raw.match(/^([\d.,]+)\s*(usd|eur|gbp|jpy|inr)(?:\s*(?:to|in)\s*(usd|eur|gbp|jpy|inr))?$/i);
   if(fxM){
     const amt=parseFloat(fxM[1].replace(/,/g,''));
@@ -373,13 +355,12 @@ function evalCalc(){
     if(!Number.isNaN(amt)&&inrPer[from]&&inrPer[to]){
       const res=(amt*inrPer[from])/inrPer[to];
       const sym={INR:'₹',USD:'$',EUR:'€',GBP:'£',JPY:'¥'}[to]||'';
-      const txt=`${sym}${res.toLocaleString('en-IN',{maximumFractionDigits:2})}`;
-      out.textContent=txt;out.dataset.val=res.toFixed(2);return;
+      out.textContent=`${sym}${res.toLocaleString('en-IN',{maximumFractionDigits:2})}`;
+      out.dataset.val=res.toFixed(2);return;
     }
     out.textContent='FX loading…';out.dataset.val='';return;
   }
 
-  // Math & GST/percentage: "14500 + 18%", "5000 - 10%", "(1200 * 4) / 3"
   let expr=raw.replace(/,/g,'').replace(/×/g,'*').replace(/÷/g,'/');
   expr=expr.replace(/(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)%/g,'($1*(1$2($3/100)))');
   expr=expr.replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
@@ -393,6 +374,24 @@ function evalCalc(){
   }catch{out.textContent='?';out.dataset.val='';}
 }
 
+/* ---- Scratchpad -> MD2PDF Handoff ---- */
+function sendScratchToMd(){
+  const txt=$('scratch').value.trim();
+  if(!txt){$('scratch').focus();return;}
+  try{
+    let drafts=[];
+    const raw=localStorage.getItem('md2pdf_drafts');
+    if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))drafts=parsed;}
+    const id='d-'+Date.now();
+    const firstLine=txt.split(/\r?\n/)[0].replace(/[#>*`_-]/g,'').trim();
+    const title=(firstLine||'Scratchpad Note').slice(0,40);
+    drafts.unshift({id,title,customTitle:false,content:txt,updated:Date.now()});
+    localStorage.setItem('md2pdf_drafts',JSON.stringify(drafts));
+    localStorage.setItem('md2pdf_active_id',id);
+    window.open('/MD','_blank','noopener');
+  }catch{}
+}
+
 /* ---- Workspace Backup & Restore ---- */
 function exportBackup(){
   const data={};
@@ -402,7 +401,6 @@ function exportBackup(){
   const url=URL.createObjectURL(new Blob([payload],{type:'application/json'}));
   Object.assign(document.createElement('a'),{href:url,download:`kushagra-workspace-${tag}.json`}).click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('syncMeta').textContent='Backup saved';
 }
 
 function importBackup(file){
@@ -415,12 +413,11 @@ function importBackup(file){
       BACKUP_KEYS.forEach(k=>{
         if(typeof data[k]==='string'){localStorage.setItem(k,data[k]);count++;}
       });
-      if(!count){$('syncMeta').textContent='Invalid backup';return;}
+      if(!count)return;
       loadLocation();initTodos();
       $('scratch').value=localStorage.getItem('dash_scratch')||'';
       rebuild();
-      $('syncMeta').textContent=`Restored (${count} items)`;
-    }catch{$('syncMeta').textContent='Restore failed';}
+    }catch{}
   };
   r.readAsText(file);
 }
@@ -520,8 +517,6 @@ function rebuild(){
         if(data.hourly.wind_direction_10m)dy.wDir=data.hourly.wind_direction_10m.slice(s,s+24).map(v=>Math.round((v??250)/10)*10);
         if(data.hourly.visibility)dy.vis=data.hourly.visibility.slice(s,s+24).map(v=>Math.min(10000,Math.max(1000,Math.round((v??6000)/500)*500)));
       }
-      const n=localNow();
-      $('syncMeta').textContent=`Updated ${pad(n.getHours())}:${pad(n.getMinutes())}`;
       st.lastMetarKey='';
       render();
     }).catch(()=>{});
@@ -759,6 +754,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   const scr=$('scratch');
   try{scr.value=localStorage.getItem('dash_scratch')||'';}catch{}
   scr.oninput=()=>{try{localStorage.setItem('dash_scratch',scr.value);}catch{}};
+  $('sendMdBtn').onclick=sendScratchToMd;
   $('copyScratchBtn').onclick=()=>navigator.clipboard?.writeText(scr.value).catch(()=>{});
   $('clearScratchBtn').onclick=()=>{if(!scr.value||confirm('Clear scratchpad?')){scr.value='';try{localStorage.setItem('dash_scratch','');}catch{}}};
 
