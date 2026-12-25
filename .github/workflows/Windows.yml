@@ -1,0 +1,230 @@
+name: Windows Executable
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '**.html'
+      - '**.css'
+      - '**.js'
+      - 'icon.png'
+      - '.github/workflows/Windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Bundle site & vendor CDN libraries for offline use
+        run: |
+          python - <<'EOF'
+          import re
+          import shutil
+          import urllib.request
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          root = Path(".")
+          dist = Path("dist")
+          vendor = dist / "vendor"
+          if dist.exists():
+              shutil.rmtree(dist)
+          vendor.mkdir(parents=True)
+
+          skip_dirs = {".git", ".github", "dist", "src-tauri", "node_modules"}
+          for item in root.iterdir():
+              if item.name in skip_dirs or item.name.startswith("."):
+                  continue
+              dest = dist / item.name
+              if item.is_dir():
+                  shutil.copytree(item, dest)
+              else:
+                  shutil.copy2(item, dest)
+
+          downloaded = {}
+
+          def fetch_vendor(url: str) -> str:
+              if url in downloaded:
+                  return downloaded[url]
+              name = Path(urlparse(url).path).name or f"lib-{len(downloaded)}.js"
+              target = vendor / name
+              if not target.exists():
+                  print(f"Vendoring {url} -> /vendor/{name}")
+                  req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      target.write_bytes(resp.read())
+              local_path = f"/vendor/{name}"
+              downloaded[url] = local_path
+              return local_path
+
+          script_re = re.compile(
+              r'<script([^>]*?)\ssrc=["\'](https://[^"\']+)["\']([^>]*)></script>',
+              re.IGNORECASE,
+          )
+          worker_re = re.compile(r'(["\'])(https://[^"\']*pdf\.worker[^"\']*\.js)\1')
+          gfont_re = re.compile(
+              r'<link[^>]+href=["\']https://fonts\.(?:googleapis|gstatic)\.com[^"\']*["\'][^>]*>\s*',
+              re.IGNORECASE,
+          )
+
+          for html_path in list(dist.glob("*.html")):
+              text = html_path.read_text(encoding="utf-8", errors="ignore")
+              text = gfont_re.sub("", text)
+
+              def repl_script(m):
+                  attrs = re.sub(r'\s+(?:integrity|crossorigin)=["\'][^"\']*["\']', "", m.group(1) + m.group(3))
+                  local = fetch_vendor(m.group(2))
+                  return f'<script{attrs} src="{local}"></script>'
+
+              text = script_re.sub(repl_script, text)
+              text = worker_re.sub(lambda m: f'{m.group(1)}{fetch_vendor(m.group(2))}{m.group(1)}', text)
+              text = text.replace("https://kushagrakarira.com/", "/")
+              text = re.sub(r'(href|src)=["\']\./', r'\1="/', text)
+
+              html_path.write_text(text, encoding="utf-8")
+
+              if html_path.name.lower() not in ("index.html", "404.html"):
+                  clean_dir = dist / html_path.stem
+                  clean_dir.mkdir(exist_ok=True)
+                  (clean_dir / "index.html").write_text(text, encoding="utf-8")
+          EOF
+
+      - name: Scaffold minimal Tauri v2 wrapper
+        run: |
+          mkdir -p src-tauri/src src-tauri/icons src-tauri/capabilities
+
+          ICON_SRC="$( [ -f icon.png ] && echo icon.png || echo apple-touch-icon.png )"
+          if [ -f "$ICON_SRC" ]; then
+            magick "$ICON_SRC" -resize 256x256 -define png:color-type=6 src-tauri/icons/icon.png
+            magick "$ICON_SRC" -define icon:auto-resize=256,128,64,48,32,16 src-tauri/icons/icon.ico
+          else
+            magick -size 256x256 xc:#3584e4 -define png:color-type=6 src-tauri/icons/icon.png
+            magick -size 256x256 xc:#3584e4 -define icon:auto-resize=256,128,64,48,32,16 src-tauri/icons/icon.ico
+          fi
+
+          cat <<'EOF' > src-tauri/Cargo.toml
+          [package]
+          name = "kushagra-karira"
+          version = "1.0.0"
+          edition = "2021"
+
+          [build-dependencies]
+          tauri-build = { version = "2", features = [] }
+
+          [dependencies]
+          tauri = { version = "2", features = [] }
+
+          [profile.release]
+          opt-level = "s"
+          lto = true
+          codegen-units = 1
+          panic = "abort"
+          strip = true
+          EOF
+
+          cat <<'EOF' > src-tauri/build.rs
+          fn main() {
+              tauri_build::build();
+          }
+          EOF
+
+          cat <<'EOF' > src-tauri/src/main.rs
+          #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+          fn main() {
+              tauri::Builder::default()
+                  .run(tauri::generate_context!())
+                  .expect("error while running application");
+          }
+          EOF
+
+          cat <<'EOF' > src-tauri/capabilities/default.json
+          {
+            "$schema": "../gen/schemas/desktop-schema.json",
+            "identifier": "default",
+            "description": "Default window permissions",
+            "windows": ["main"],
+            "permissions": ["core:default"]
+          }
+          EOF
+
+          cat <<'EOF' > src-tauri/tauri.conf.json
+          {
+            "$schema": "https://schema.tauri.app/config/2",
+            "productName": "Kushagra Karira",
+            "version": "1.0.0",
+            "identifier": "com.kushagrakarira.app",
+            "build": {
+              "frontendDist": "../dist"
+            },
+            "app": {
+              "windows": [
+                {
+                  "title": "Kushagra Karira",
+                  "width": 1120,
+                  "height": 780,
+                  "resizable": true
+                }
+              ],
+              "security": {
+                "csp": null
+              }
+            },
+            "bundle": {
+              "active": true,
+              "targets": ["nsis"],
+              "icon": ["icons/icon.ico", "icons/icon.png"]
+            }
+          }
+          EOF
+
+      - name: Build offline portable Windows executable
+        run: npx --yes @tauri-apps/cli@2 build --no-bundle
+
+      - name: Locate & rename executable
+        id: artifact
+        run: |
+          RAW_PATH="src-tauri/target/release/kushagra-karira.exe"
+          if [ ! -f "$RAW_PATH" ]; then
+            echo "Executable not found" >&2
+            exit 1
+          fi
+          OUT_PATH="$PWD/Kushagra-Karira-x64.exe"
+          mv "$RAW_PATH" "$OUT_PATH"
+          ls -lh "$OUT_PATH"
+          echo "path=$OUT_PATH" >> "$GITHUB_OUTPUT"
+          echo "date=$(date +'%Y%m%d')" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Kushagra-Karira-x64.exe
+          path: ${{ steps.artifact.outputs.path }}
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.artifact.outputs.date }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${{ steps.artifact.outputs.path }}" --clobber
+          else
+            gh release create "$TAG" "${{ steps.artifact.outputs.path }}" \
+              --title "Release $TAG" \
+              --notes "Offline Tauri builds for kushagrakarira.com (all scripts bundled locally)."
+          fi
