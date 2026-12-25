@@ -24,11 +24,10 @@
 <link rel="stylesheet" href="./style.css">
 <script src="./header.js" defer></script>
 <style>
-body{max-width:1440px!important;margin:0 auto;padding:0 12px 24px}
-.hbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;background:var(--bg);flex-wrap:wrap}
-.hbar a,.hbar button,.pill{width:auto;min-height:32px;padding:5px 11px;border-radius:10px;font-size:.85em;margin:0;text-align:center}
+body{padding:0 12px 24px}
+.hbar{flex-wrap:wrap;gap:8px}
+.hbar a,.hbar button,.pill{min-height:32px;padding:5px 11px;font-size:.85em}
 .hgrp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.suggested{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:600}
 .on{background:var(--accent-soft)!important;font-weight:600}
 .bento{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
 @media(min-width:860px){.bento{grid-template-columns:1fr 1fr}}
@@ -37,18 +36,15 @@ body{max-width:1440px!important;margin:0 auto;padding:0 12px 24px}
 .card{background:var(--surface-alt);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .chead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78em;text-transform:uppercase;letter-spacing:.04em;opacity:.75;font-weight:600}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.dim{opacity:.7;font-size:.82em}
 .clock{font-size:2.65em;font-weight:700;letter-spacing:-1.2px;line-height:1.05}
-.seg{display:flex;gap:1px;background:var(--seg-bg);border-radius:10px;overflow:hidden}
-.seg button{flex:1;margin:0;border-radius:0;text-align:center;min-height:32px;font-size:.82em;padding:4px 6px}
-.seg button.active{background:var(--accent-soft);font-weight:600}
+.seg{margin-bottom:0;border-radius:10px}
+.seg button{min-height:32px;font-size:.82em;padding:4px 6px}
 .search-bar{display:flex;gap:4px;align-items:center}
 .search-bar input{flex:1;margin:0;min-height:32px;padding:5px 10px;border-radius:10px;font-size:.84em}
 .search-bar button{width:auto;margin:0;min-height:32px;padding:5px 11px;border-radius:10px;font-size:.84em}
-.daybar{height:6px;background:var(--seg-bg);border-radius:999px;overflow:hidden;position:relative}
+.daybar{height:6px;background:var(--seg-bg);border-radius:999px;overflow:hidden}
 .daybar-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
-.spark{width:100%;height:62px;display:block;overflow:visible}
+.spark{width:100%;height:60px;display:block;overflow:visible}
 .toks{display:flex;flex-wrap:wrap;gap:4px}
 .toks button{width:auto;min-height:0;padding:3px 7px;border-radius:7px;font-size:.8em;font-weight:600;margin:0}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -57,12 +53,11 @@ body{max-width:1440px!important;margin:0 auto;padding:0 12px 24px}
 .dot.open{background:#2ec27e}
 .dot.off{background:#9a9996;opacity:.6}
 .dot.warn{background:#e5a50a}
-.fx-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .calc-bar{display:flex;gap:6px;align-items:center;background:var(--surface);border-radius:10px;padding:4px 8px}
 .calc-bar input{flex:1;border:none;background:transparent;margin:0;padding:4px 2px;min-height:28px;font-size:.84em}
 .calc-res{width:auto;min-height:26px;padding:2px 8px;border-radius:7px;font-size:.82em;font-weight:700;margin:0;white-space:nowrap;background:var(--accent-soft)}
 .cal-nav{display:flex;align-items:center;gap:4px}
-.cal-nav button{width:auto;min-height:0;padding:2px 7px;margin:0;border-radius:6px;font-size:.95em;line-height:1.2}
+.cal-nav button,.cbtn{width:auto;min-height:0;padding:2px 7px;margin:0;border-radius:6px;font-size:.9em;line-height:1.2}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:.78em}
 .cal-dow{opacity:.55;font-weight:600;padding:2px 0}
 .cal-day{padding:4px 0;border-radius:7px}
@@ -73,10 +68,10 @@ body{max-width:1440px!important;margin:0 auto;padding:0 12px 24px}
 .todo-item input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent);flex-shrink:0}
 .todo-item input[type=text]{flex:1;border:none;background:transparent;margin:0;padding:2px 0;min-height:0;font-size:inherit;color:inherit}
 .todo-item.done input[type=text]{text-decoration:line-through;opacity:.55}
-textarea#scratch{min-height:118px;border-radius:10px;background:var(--surface);margin:0;padding:9px 10px;font-size:.85em;line-height:1.45;resize:vertical}
+textarea#scratch{min-height:128px;border-radius:10px;background:var(--surface);margin:0;padding:9px 10px;font-size:.85em;line-height:1.45;resize:vertical}
 .pomo{display:flex;align-items:center;gap:5px}
 .pomo button{width:auto;min-height:26px;padding:2px 8px;border-radius:7px;font-size:.78em;margin:0}
-input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent);margin:0}
+input[type=range]{width:100%;padding:0;min-height:20px;accent-color:var(--accent);margin:0}
 .badge{padding:2px 7px;border-radius:999px;font-size:.76em;font-weight:700;background:var(--surface)}
 </style>
 </head>
@@ -86,7 +81,7 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
     <a class="button" href="/" aria-label="Home">←</a>
     <div>
       <div id="locTitle" style="font-weight:700;line-height:1.15">Udaipur, Rajasthan</div>
-      <div id="locMeta" class="mono dim" style="font-size:.74em">VAUD • Default</div>
+      <div id="locMeta" class="mono dim" style="font-size:.74em">Default</div>
     </div>
   </div>
 
@@ -112,10 +107,10 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
   <div class="col">
     <section class="card">
       <div class="chead">
-        <span id="clockMode" class="mono">LIVE LOCAL TIME</span>
+        <span id="clockMode" class="mono">LIVE</span>
         <div class="hgrp">
           <span id="calMeta" class="mono">W-- • D---</span>
-          <button type="button" id="resetLiveBtn" class="pill suggested" style="display:none;min-height:0;padding:2px 8px;font-size:.85em">Live</button>
+          <button type="button" id="resetLiveBtn" class="cbtn suggested" style="display:none">Live</button>
         </div>
       </div>
       <div class="row" style="align-items:baseline">
@@ -135,10 +130,7 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
         <span>Moon: <strong id="moonVal" class="mono">--</strong></span>
       </div>
 
-      <div style="margin-top:2px">
-        <div class="row dim" style="font-size:.75em"><span>Time Scrubber</span><span id="scrubberHint" class="mono">Live Synced</span></div>
-        <input id="scrubber" type="range" min="0" max="1439" value="720" aria-label="Simulate time">
-      </div>
+      <input id="scrubber" type="range" min="0" max="1439" value="720" aria-label="Simulate time of day" title="Scrub time of day">
     </section>
 
     <section class="card">
@@ -155,14 +147,14 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
     <section class="card">
       <div class="chead">
         <span>Focus Timer</span>
-        <span id="pomoMode" class="mono">25:00 POMODORO</span>
+        <span id="pomoMode" class="mono">FOCUS</span>
       </div>
       <div class="row">
         <div id="pomoDisplay" class="mono" style="font-size:1.5em;font-weight:700">25:00</div>
         <div class="pomo">
           <button type="button" id="pomoToggle" class="suggested">Start</button>
           <button type="button" id="pomoReset">Reset</button>
-          <button type="button" id="pomoPreset" title="Toggle 25m / 5m">5m</button>
+          <button type="button" id="pomoPreset" title="Switch 25m / 5m">5m</button>
         </div>
       </div>
     </section>
@@ -189,13 +181,13 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
 
       <div class="mini">
         <div class="row dim" style="font-size:.76em;margin-bottom:4px">
-          <span>24h Temperature Curve</span>
+          <span>24h Temperature</span>
           <span id="tempRange" class="mono">--° / --°C</span>
         </div>
         <svg id="tempSpark" class="spark" viewBox="0 0 320 60" preserveAspectRatio="none" aria-label="24 hour temperature chart"></svg>
       </div>
 
-      <div id="tokenHint" class="dim" style="font-size:.8em">Synthesized from Open-Meteo • Hover or tap any group to decode</div>
+      <div id="tokenHint" class="dim" style="font-size:.8em">Hover or tap any group to decode</div>
       <div id="metarTokens" class="toks mono"></div>
       <div id="tafTokens" class="toks mono" style="padding-top:6px;border-top:1px solid var(--seg-bg)"></div>
       <button type="button" id="copyMetarBtn" style="margin:2px 0 0;min-height:32px;border-radius:10px;font-size:.82em">Copy Raw METAR &amp; TAF</button>
@@ -206,7 +198,7 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
         <span>FX Rates &amp; Quick Calc</span>
         <span id="fxDate" class="mono">Frankfurter</span>
       </div>
-      <div class="fx-grid mono">
+      <div class="g2 mono">
         <div class="mini"><div class="dim">USD / INR</div><strong id="fxUSD">--</strong></div>
         <div class="mini"><div class="dim">EUR / INR</div><strong id="fxEUR">--</strong></div>
         <div class="mini"><div class="dim">GBP / INR</div><strong id="fxGBP">--</strong></div>
@@ -239,7 +231,7 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
     <section class="card">
       <div class="chead">
         <span>Today's Top 3</span>
-        <button type="button" id="clearTodosBtn" style="width:auto;min-height:0;padding:2px 7px;margin:0;border-radius:6px;font-size:.9em">Reset</button>
+        <button type="button" id="clearTodosBtn" class="cbtn">Reset</button>
       </div>
       <div id="todoList" class="todo-list"></div>
     </section>
@@ -248,9 +240,9 @@ input[type=range]{width:100%;padding:0;min-height:22px;accent-color:var(--accent
       <div class="chead">
         <span>Scratchpad</span>
         <div class="hgrp">
-          <button type="button" id="sendMdBtn" class="suggested" style="width:auto;min-height:0;padding:2px 8px;margin:0;border-radius:6px;font-size:.9em" title="Open scratchpad as a new draft in MD2PDF">→ MD</button>
-          <button type="button" id="copyScratchBtn" style="width:auto;min-height:0;padding:2px 7px;margin:0;border-radius:6px;font-size:.9em">Copy</button>
-          <button type="button" id="clearScratchBtn" style="width:auto;min-height:0;padding:2px 7px;margin:0;border-radius:6px;font-size:.9em">Clear</button>
+          <button type="button" id="sendMdBtn" class="cbtn suggested" title="Open scratchpad as a new draft in MD2PDF">→ MD</button>
+          <button type="button" id="copyScratchBtn" class="cbtn">Copy</button>
+          <button type="button" id="clearScratchBtn" class="cbtn">Clear</button>
         </div>
       </div>
       <textarea id="scratch" placeholder="Quick notes, numbers, or links… (saved locally)"></textarea>
@@ -278,7 +270,7 @@ const AIRPORTS=[
 const BACKUP_KEYS=['dash_loc','dash_todos','dash_scratch','md2pdf_drafts','md2pdf_active_id','md2pdf_content'];
 
 let loc={...AIRPORTS[0],src:'Default'},days=[],wakeLock=null;
-const st={day:0,sim:false,simMin:720,rawMetar:'',lastMetarKey:'',lastDateKey:'',aqi:null,uv:null,fx:{},calOffset:0};
+const st={day:0,sim:false,simMin:720,rawMetar:'',lastMetarKey:'',lastDateKey:'',fx:{},calOffset:0};
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
 const fmtMin=m=>{const x=((m%1440)+1440)%1440;return`${pad(Math.floor(x/60))}:${pad(x%60)}`;};
 const fmtTz=m=>`UTC${m>=0?'+':'-'}${pad(Math.floor(Math.abs(m)/60))}:${pad(Math.abs(m)%60)}`;
@@ -296,8 +288,7 @@ function tzOffsetMin(date,tzName,fallback){
 function isoWeek(d){
   const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
   t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
-  const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));
-  return Math.ceil((((t-y)/86400000)+1)/7);
+  return Math.ceil((((t-new Date(Date.UTC(t.getUTCFullYear(),0,1)))/86400000)+1)/7);
 }
 
 function nearestAp(lat,lon){
@@ -319,7 +310,6 @@ function loadLocation(){
   }catch{}
 }
 
-/* ---- Mini Month Calendar ---- */
 function renderCalendar(){
   const now=localNow();
   const view=new Date(now.getFullYear(),now.getMonth()+st.calOffset,1);
@@ -342,7 +332,6 @@ function renderCalendar(){
   }
 }
 
-/* ---- Inline Calculator & FX Converter ---- */
 function evalCalc(){
   const raw=$('calcInput').value.trim(),out=$('calcRes');
   if(!raw){out.textContent='—';out.dataset.val='';return;}
@@ -374,7 +363,6 @@ function evalCalc(){
   }catch{out.textContent='?';out.dataset.val='';}
 }
 
-/* ---- Scratchpad -> MD2PDF Handoff ---- */
 function sendScratchToMd(){
   const txt=$('scratch').value.trim();
   if(!txt){$('scratch').focus();return;}
@@ -384,15 +372,13 @@ function sendScratchToMd(){
     if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))drafts=parsed;}
     const id='d-'+Date.now();
     const firstLine=txt.split(/\r?\n/)[0].replace(/[#>*`_-]/g,'').trim();
-    const title=(firstLine||'Scratchpad Note').slice(0,40);
-    drafts.unshift({id,title,customTitle:false,content:txt,updated:Date.now()});
+    drafts.unshift({id,title:(firstLine||'Scratchpad Note').slice(0,40),customTitle:false,content:txt,updated:Date.now()});
     localStorage.setItem('md2pdf_drafts',JSON.stringify(drafts));
     localStorage.setItem('md2pdf_active_id',id);
     window.open('/MD','_blank','noopener');
   }catch{}
 }
 
-/* ---- Workspace Backup & Restore ---- */
 function exportBackup(){
   const data={};
   BACKUP_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)data[k]=v;}catch{}});
@@ -410,9 +396,7 @@ function importBackup(file){
       const parsed=JSON.parse(String(r.result||'{}'));
       const data=parsed?.data||parsed;
       let count=0;
-      BACKUP_KEYS.forEach(k=>{
-        if(typeof data[k]==='string'){localStorage.setItem(k,data[k]);count++;}
-      });
+      BACKUP_KEYS.forEach(k=>{if(typeof data[k]==='string'){localStorage.setItem(k,data[k]);count++;}});
       if(!count)return;
       loadLocation();initTodos();
       $('scratch').value=localStorage.getItem('dash_scratch')||'';
@@ -453,10 +437,8 @@ function computeDay(base,offset){
 
 function solarAltitude(dy,totMin){
   const tst=totMin+dy.eq+4*loc.lon-loc.tz;
-  const haR=((tst/4)-180)*Math.PI/180;
-  const latR=loc.lat*Math.PI/180;
-  const sinAlt=Math.sin(latR)*Math.sin(dy.dec)+Math.cos(latR)*Math.cos(dy.dec)*Math.cos(haR);
-  return Math.asin(Math.max(-1,Math.min(1,sinAlt)))*180/Math.PI;
+  const haR=((tst/4)-180)*Math.PI/180,latR=loc.lat*Math.PI/180;
+  return Math.asin(Math.max(-1,Math.min(1,Math.sin(latR)*Math.sin(dy.dec)+Math.cos(latR)*Math.cos(dy.dec)*Math.cos(haR))))*180/Math.PI;
 }
 
 function renderSparkline(temps,activeHour){
@@ -475,9 +457,8 @@ function fetchAqiAndFx(){
   fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat.toFixed(4)}&longitude=${loc.lon.toFixed(4)}&current=us_aqi,uv_index`)
     .then(r=>r.ok?r.json():null).then(d=>{
       if(!d?.current)return;
-      st.aqi=d.current.us_aqi;st.uv=d.current.uv_index;
-      $('aqiBadge').textContent=st.aqi!=null?`AQI ${Math.round(st.aqi)}`:'AQI --';
-      $('uvBadge').textContent=st.uv!=null?`UV ${Number(st.uv).toFixed(1)}`:'UV --';
+      $('aqiBadge').textContent=d.current.us_aqi!=null?`AQI ${Math.round(d.current.us_aqi)}`:'AQI --';
+      $('uvBadge').textContent=d.current.uv_index!=null?`UV ${Number(d.current.uv_index).toFixed(1)}`:'UV --';
     }).catch(()=>{});
 
   fetch('https://api.frankfurter.app/latest?from=INR&to=USD,EUR,GBP,JPY')
@@ -601,9 +582,10 @@ function fmtWorld(totMin,sec,targetTz){
 function render(){
   const dy=days[st.day];if(!dy)return;
   $('locTitle').textContent=loc.city;
-  $('locMeta').textContent=`${loc.icao==='LOCAL'?'Coordinates':`${loc.icao}/${loc.iata}`} • ${Math.abs(loc.lat).toFixed(2)}°${loc.lat>=0?'N':'S'} ${Math.abs(loc.lon).toFixed(2)}°${loc.lon>=0?'E':'W'} • ${loc.src}`;
+  $('locMeta').textContent=`${Math.abs(loc.lat).toFixed(2)}°${loc.lat>=0?'N':'S'} ${Math.abs(loc.lon).toFixed(2)}°${loc.lon>=0?'E':'W'} • ${loc.src}`;
   $('tzAbbrev').textContent=fmtTz(loc.tz);
   $('calMeta').textContent=`W${pad(dy.week)} • D${dy.doy}`;
+  $('centerDate').textContent=dy.label;
   $('sunriseVal').textContent=dy.riseStr;$('sunsetVal').textContent=dy.setStr;$('daylenVal').textContent=dy.lenStr;$('moonVal').textContent=`${dy.moonPct}%`;
   tick();
 }
@@ -617,10 +599,10 @@ function tick(){
   let h,m,s;
   if(st.sim){
     h=Math.floor(st.simMin/60);m=st.simMin%60;s=0;
-    $('clockMode').textContent='SIMULATED TIME';$('resetLiveBtn').style.display='inline-block';$('scrubberHint').textContent='Scrubbing';
+    $('clockMode').textContent='SIMULATED';$('resetLiveBtn').style.display='inline-block';
   }else{
     h=n.getHours();m=n.getMinutes();s=n.getSeconds();
-    $('clockMode').textContent='LIVE LOCAL TIME';$('resetLiveBtn').style.display='none';$('scrubberHint').textContent='Live Synced';$('scrubber').value=h*60+m;
+    $('clockMode').textContent='LIVE';$('resetLiveBtn').style.display='none';$('scrubber').value=h*60+m;
   }
   const tot=h*60+m,alt=solarAltitude(dy,tot);
   const pct=Math.max(0,Math.min(100,((tot-dy.rise)/Math.max(1,dy.set-dy.rise))*100));
@@ -628,23 +610,20 @@ function tick(){
   $('sunAltVal').textContent=`${alt>=0?'+':''}${alt.toFixed(1)}°`;
   $('centerTime').textContent=`${pad(h)}:${pad(m)}:${pad(s)}`;
 
-  const setZone=(id,dotId,tz)=>{const w=fmtWorld(tot,s,tz);$(id).textContent=w.str;$(dotId).className=`dot ${w.open?'open':'off'}`;return w;};
-  const utc=setZone('tzUtc','dotUtc',0);
+  const setZone=(id,dotId,tz)=>{const w=fmtWorld(tot,s,tz);$(id).textContent=w.str;$(dotId).className=`dot ${w.open?'open':'off'}`;};
+  setZone('tzUtc','dotUtc',0);
   setZone('tzWash','dotWash',dy.washTz);$('tzWashMeta').textContent=dy.washTz===-240?'EDT (UTC-4)':'EST (UTC-5)';
   setZone('tzLon','dotLon',dy.lonTz);$('tzLonMeta').textContent=dy.lonTz===60?'BST (UTC+1)':'GMT (UTC+0)';
   setZone('tzDxb','dotDxb',240);setZone('tzMsk','dotMsk',180);setZone('tzPek','dotPek',480);
-  $('centerDate').textContent=`${dy.label} • ${utc.str.split(' ')[0]}Z`;
   renderMetar(dy,tot);
 }
 
-/* ---- Focus Timer ---- */
 let pomoTotal=1500,pomoLeft=1500,pomoInt=null;
 function renderPomo(){
   $('pomoDisplay').textContent=`${pad(Math.floor(pomoLeft/60))}:${pad(pomoLeft%60)}`;
   $('pomoToggle').textContent=pomoInt?'Pause':'Start';
 }
 
-/* ---- Top 3 & Scratchpad ---- */
 function initTodos(){
   let items=[{t:'',d:false},{t:'',d:false},{t:'',d:false}];
   try{const s=JSON.parse(localStorage.getItem('dash_todos')||'null');if(Array.isArray(s)&&s.length===3)items=s;}catch{}
@@ -741,12 +720,12 @@ window.addEventListener('DOMContentLoaded',()=>{
     },1000);
     renderPomo();
   };
-  $('pomoReset').onclick=()=>{clearInterval(pomoInt);pomoInt=null;pomoLeft=pomoTotal;$('pomoMode').textContent=pomoTotal===1500?'25:00 POMODORO':'05:00 BREAK';renderPomo();};
+  $('pomoReset').onclick=()=>{clearInterval(pomoInt);pomoInt=null;pomoLeft=pomoTotal;$('pomoMode').textContent=pomoTotal===1500?'FOCUS':'BREAK';renderPomo();};
   $('pomoPreset').onclick=()=>{
     clearInterval(pomoInt);pomoInt=null;
     pomoTotal=pomoTotal===1500?300:1500;pomoLeft=pomoTotal;
     $('pomoPreset').textContent=pomoTotal===1500?'5m':'25m';
-    $('pomoMode').textContent=pomoTotal===1500?'25:00 POMODORO':'05:00 BREAK';
+    $('pomoMode').textContent=pomoTotal===1500?'FOCUS':'BREAK';
     renderPomo();
   };
 
