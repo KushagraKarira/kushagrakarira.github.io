@@ -452,7 +452,6 @@ async function addPdf(file,buf){
         st.pages.push({id:nid('pg'),sid,name:file.name,kind:'pdf',idx:p-1,rot:0,thumb:c.toDataURL('image/jpeg',.82),label:''});
       }
     }else{
-      // Unlocked encrypted PDFs are rasterized at high DPI so pdf-lib can export them cleanly
       for(let p=1;p<=pdf.numPages;p++){
         $('statusBar').textContent=`Unlocking ${file.name} (${p}/${pdf.numPages})…`;
         const page=await pdf.getPage(p),base=page.getViewport({scale:1});
@@ -513,6 +512,29 @@ async function handleFiles(files){
   updateHistoryButtons();
   renderGrid();
   if(failed||skipped)$('statusBar').textContent=`${st.pages.length} page${st.pages.length===1?'':'s'} (${failed} failed, ${skipped} unsupported)`;
+}
+
+function receiveMdHandoff(){
+  if(new URLSearchParams(location.search).get('from')!=='md')return;
+  const req=indexedDB.open('kushagra_studio',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('handoff');
+  req.onsuccess=()=>{
+    const db=req.result,tx=db.transaction('handoff','readwrite'),store=tx.objectStore('handoff');
+    const get=store.get('md_pdf');
+    get.onsuccess=()=>{
+      const item=get.result;
+      if(item?.blob){
+        store.delete('md_pdf');
+        const fname=item.name||'markdown.pdf';
+        if(item.meta?.title&&!$('metaTitle').value)$('metaTitle').value=item.meta.title;
+        if(item.meta?.author&&!$('metaAuthor').value)$('metaAuthor').value=item.meta.author;
+        $('exportName').value=fname.replace(/\.pdf$/i,'');
+        handleFiles([new File([item.blob],fname,{type:'application/pdf'})]);
+        history.replaceState({},'',location.pathname);
+      }
+      db.close();
+    };
+  };
 }
 
 function movePage(from,to){
@@ -812,6 +834,8 @@ window.addEventListener('DOMContentLoaded',()=>{
       e.preventDefault();redo();
     }
   });
+
+  receiveMdHandoff();
 });
 </script>
 </body>
