@@ -24,6 +24,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="./style.css">
 <script src="./header.js" defer></script>
+  <script>
+(() => {
+  const el = document.getElementById('selfApp');
+  const base = 'https://github.com/KushagraKarira/kushagrakarira.github.io/releases/latest/download/';
+  const ua = navigator.userAgent;
+  if (/Win/i.test(ua)) {
+    el.href = base + 'Kushagra-Karira-x64.exe';
+    el.textContent = 'Offline App (Windows) [↓]';
+  } else if (/Linux/i.test(ua) && !/Android/i.test(ua)) {
+    el.href = base + 'Kushagra-Karira-x86_64.AppImage';
+    el.textContent = 'Offline App (Linux) [↓]';
+  }
+})();
+</script>
 </head>
 <body>
 <nav class="header" data-site-header></nav>
@@ -36,10 +50,9 @@
 <a class="button" href="https://github.com/KushagraKarira/calibre-appimage/releases/download/v9.19.0/Calibre-9.19.0-x86_64.AppImage">Calibre.appimage [↓]</a>
 <a class="button" href="/MD">MD2PDF</a>
 <a class="button" href="/PDF">PDF Studio</a>
-<a class="button" href="ssh://pi.kushagrakarira.com">π3B+ Hosted</a>
 <a class="button" href="https://fin.kushagrakarira.com">Phinance</a>
-<a class="button" href="https://github.com/KushagraKarira/kushagrakarira.github.io/releases/latest/download/Kushagra-Karira-x86_64.AppImage">self.appimage [↓]</a>
-<a class="button bottom" href="/home">SkyKing</a>
+<a id="selfApp" class="button" href="https://github.com/KushagraKarira/kushagrakarira.github.io/releases/latest">Offline App [↓]</a>
+<a class="button bottom" href="/home">Dashboard</a>
 
 <h2>Connect</h2>
 <a class="button top" href="mailto:admin@kushagrakarira.com"><img src="images/icons/mail.svg" alt="Email"> admin@kushagrakarira.com</a>
