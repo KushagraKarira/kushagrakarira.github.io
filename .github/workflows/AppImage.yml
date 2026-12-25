@@ -1,15 +1,8 @@
 name: AppImage
 
 on:
-schedule:
+  schedule:
     - cron: '0 0 26 * *'
-    branches: [master]
-    paths:
-      - '**.html'
-      - '**.css'
-      - '**.js'
-      - 'icon.png'
-      - '.github/workflows/AppImage.yml'
   workflow_dispatch:
 
 permissions:
@@ -36,7 +29,7 @@ jobs:
             libfuse2 \
             imagemagick
 
-      - name: Setup Node & Rust
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -93,31 +86,22 @@ jobs:
               re.IGNORECASE,
           )
 
-          html_files = list(dist.glob("*.html"))
-          for html_path in html_files:
+          for html_path in list(dist.glob("*.html")):
               text = html_path.read_text(encoding="utf-8", errors="ignore")
-
-              # Strip external Google Fonts links so offline launch never stalls
               text = gfont_re.sub("", text)
 
-              # Download & localize external <script src="https://...">
               def repl_script(m):
                   attrs = re.sub(r'\s+(?:integrity|crossorigin)=["\'][^"\']*["\']', "", m.group(1) + m.group(3))
                   local = fetch_vendor(m.group(2))
                   return f'<script{attrs} src="{local}"></script>'
 
               text = script_re.sub(repl_script, text)
-
-              # Download & localize pdf.js workerSrc
               text = worker_re.sub(lambda m: f'{m.group(1)}{fetch_vendor(m.group(2))}{m.group(1)}', text)
-
-              # Keep same-site handoffs & relative assets working under clean URLs (/PDF, /MD)
               text = text.replace("https://kushagrakarira.com/", "/")
               text = re.sub(r'(href|src)=["\']\./', r'\1="/', text)
 
               html_path.write_text(text, encoding="utf-8")
 
-              # Mirror Foo.html -> Foo/index.html so clean URLs (/PDF, /MD) resolve natively
               if html_path.name.lower() not in ("index.html", "404.html"):
                   clean_dir = dist / html_path.stem
                   clean_dir.mkdir(exist_ok=True)
@@ -128,7 +112,6 @@ jobs:
         run: |
           mkdir -p src-tauri/src src-tauri/icons src-tauri/capabilities
 
-          # Prepare RGBA PNG icon for Tauri bundle
           ICON_SRC="$( [ -f icon.png ] && echo icon.png || echo apple-touch-icon.png )"
           if [ -f "$ICON_SRC" ]; then
             convert "$ICON_SRC" -resize 512x512 -define png:color-type=6 src-tauri/icons/icon.png
@@ -230,7 +213,7 @@ jobs:
           mv "$RAW_PATH" "$OUT_PATH"
           ls -lh "$OUT_PATH"
           echo "path=$OUT_PATH" >> "$GITHUB_OUTPUT"
-          echo "date=$(date +'%Y%m%d')" >> "$GITHUB_OUTPUT"
+          echo "date=$(date +'\%Y\%m\%d')" >> "$GITHUB_OUTPUT"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -248,5 +231,5 @@ jobs:
           else
             gh release create "$TAG" "${{ steps.artifact.outputs.path }}" \
               --title "Release $TAG" \
-              --notes "Offline Tauri AppImage build for kushagrakarira.com (all scripts bundled locally)."
+              --notes "Monthly offline Tauri builds for kushagrakarira.com (all scripts bundled locally)."
           fi
