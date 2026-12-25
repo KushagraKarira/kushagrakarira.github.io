@@ -1,15 +1,8 @@
 name: Windows Executable
 
 on:
-schedule:
+  schedule:
     - cron: '0 0 26 * *'
-    branches: [master]
-    paths:
-      - '**.html'
-      - '**.css'
-      - '**.js'
-      - 'icon.png'
-      - '.github/workflows/Windows.yml'
   workflow_dispatch:
 
 permissions:
@@ -227,5 +220,5 @@ jobs:
           else
             gh release create "$TAG" "${{ steps.artifact.outputs.path }}" \
               --title "Release $TAG" \
-              --notes "Offline Tauri builds for kushagrakarira.com (all scripts bundled locally)."
+              --notes "Monthly offline Tauri builds for kushagrakarira.com (all scripts bundled locally)."
           fi
