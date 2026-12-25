@@ -1,7 +1,8 @@
 name: Windows Executable
 
 on:
-  push:
+schedule:
+    - cron: '0 0 26 * *'
     branches: [master]
     paths:
       - '**.html'
