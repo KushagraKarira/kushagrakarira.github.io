@@ -20,13 +20,12 @@ Then open `http://localhost:8000`. Note that GitHub Pages serves clean extension
   - `/MD` — Client-side Markdown editor with vector PDF export.
   - `/PDF` — Local PDF toolkit.
   - `/Phinance/` — Balance sheet lookup, stock prices, Frankfurter FX matrix, compressed Indian companies dataset viewer (`data.csv.gz` inflated client-side via `DecompressionStream`), and UPI QR generator.
-    - Note: `Phinance/trend.html` is kept as an unlinked `noindex` prototype.
   - `/ChatLinker/` — WhatsApp click-to-chat sender without saving contacts.
 - **Content**: `/Blog/`, `/Poems/`, `/Gallery/`, `/about`, `/ragnarok`.
 
 ## Automation
 
 - **`static.yml`** — Deploys to GitHub Pages on pushes to `master`.
-- **`check.yml`** — Validates JS syntax, inline `<script>` blocks, local links, and `.github/scripts/bundle.py` on pushes/PRs.
+- **`check.yml`** — Validates JS syntax, inline `<script>` blocks, local links, unified header/CSS/SW/manifest, and `.github/scripts/bundle.py` on pushes/PRs.
 - **`sitemap.yml`** — Generates clean-URL `sitemap.xml` (excluding `404.html` and `noindex` pages) when HTML files are added, deleted, or renamed.
-- **`AppImage.yml` & `Windows.yml`** — Monthly offline Tauri v2 builds using the shared `.github/scripts/bundle.py` bundler (excludes `Phinance/data.csv.gz` and vendors CDN scripts locally). Linux releases include `.zsync` update metadata and `.sha256` checksums for in-place updates via AppImageUpdate / Gear Lever.
+- **`AppImage.yml` & `Windows.yml`** — Monthly offline Tauri v2 builds using the shared `.github/scripts/bundle.py` and `.github/scripts/scaffold_tauri.py` scripts (excludes `Phinance/data.csv.gz` and vendors CDN scripts locally). Linux releases include `.zsync` update metadata and `.sha256` checksums for in-place updates via AppImageUpdate / Gear Lever.
