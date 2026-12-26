@@ -1,4 +1,4 @@
-const CACHE_NAME = 'site-cache-v6';
+const CACHE_NAME = 'site-cache-v7';
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 
@@ -8,6 +8,14 @@ const PRECACHE_URLS = [
   '/home',
   '/MD',
   '/PDF',
+  '/Phinance/',
+  '/Phinance/balance-sheet',
+  '/Phinance/new',
+  '/Phinance/stoks',
+  '/Phinance/moni',
+  '/Phinance/UPI',
+  '/Phinance/trend',
+  '/ChatLinker/',
   '/about',
   '/Blog',
   '/Poems',
@@ -37,7 +45,8 @@ const CDN_PRECACHE_URLS = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
+  'https://cdn.jsdelivr.net/npm/easyqrcodejs@4.4.0/dist/easy.qrcode.min.js'
 ];
 
 self.addEventListener('install', event => {

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balance Sheet — Kushagra Karira</title>
+<meta name="description" content="Company balance sheet lookup tool.">
+<meta name="author" content="Kushagra Karira">
+<meta name="theme-color" content="#3584e4">
+<link rel="canonical" href="https://kushagrakarira.com/Phinance/balance-sheet">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kushagra Karira">
+<meta property="og:title" content="Balance Sheet — Kushagra Karira">
+<meta property="og:description" content="Company balance sheet lookup tool.">
+<meta property="og:url" content="https://kushagrakarira.com/Phinance/balance-sheet">
+<meta property="og:image" content="https://kushagrakarira.com/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<script src="../header.js" defer></script>
+<style>
+body{padding:0 0 28px}
+.search-row{display:flex;gap:2px}
+.search-row input{margin:0;border-radius:var(--radius-lg) 0 0 var(--radius-lg);text-transform:uppercase}
+.search-row button{width:auto;margin:0;padding:10px 18px;border-radius:0 var(--radius-lg) var(--radius-lg) 0;text-align:center}
+.box{background:var(--surface-alt);border-radius:16px;overflow:hidden;margin-top:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 15px;border-bottom:1px solid var(--surface-border);font-size:.9em}
+.row:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<header class="hbar">
+  <a class="button" href="./" aria-label="Back to Phinance">←</a>
+  <strong>Balance Sheet</strong>
+  <span style="width:34px"></span>
+</header>
+
+<form id="bsForm" class="search-row">
+  <input id="sym" type="text" placeholder="Ticker (e.g. AAPL, MSFT)" required>
+  <button type="submit" class="suggested">→</button>
+</form>
+
+<p id="status" class="dim" style="text-align:center"></p>
+<div id="sheet" class="box" style="display:none"></div>
+
+<script>
+const KEY='5b38085c4451c128b9b0919a0dffab8f',$=id=>document.getElementById(id);
+const fmtVal=v=>typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:2}):String(v);
+const labelize=k=>k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+$('bsForm').onsubmit=async e=>{
+  e.preventDefault();
+  const s=$('sym').value.trim().toUpperCase();if(!s)return;
+  $('status').textContent=`Fetching ${s}…`;$('sheet').style.display='none';
+  try{
+    let r=await fetch(`https://financialmodelingprep.com/stable/balance-sheet-statement?symbol=${encodeURIComponent(s)}&limit=1&apikey=${KEY}`);
+    let d=await r.json();
+    if(!Array.isArray(d)||!d.length){
+      r=await fetch(`https://financialmodelingprep.com/api/v3/balance-sheet-statement/${encodeURIComponent(s)}?limit=1&apikey=${KEY}`);
+      d=await r.json();
+    }
+    const bs=Array.isArray(d)?d[0]:d?.financials?.[0];
+    if(!bs)throw new Error(d?.['Error Message']||'No statement returned for this ticker.');
+    $('status').textContent=`${bs.symbol||s} • Period: ${bs.date||'Latest'} (${bs.reportedCurrency||'USD'})`;
+    $('sheet').innerHTML=Object.entries(bs)
+      .filter(([k,v])=>v!==null&&v!==''&&!['link','finalLink','cik','fillingDate','acceptedDate'].includes(k))
+      .map(([k,v])=>`<div class="row"><span>${esc(labelize(k))}</span><strong class="mono">${esc(fmtVal(v))}</strong></div>`).join('');
+    $('sheet').style.display='block';
+  }catch(err){
+    $('status').textContent=err.message||'Failed to load balance sheet.';
+  }
+};
+</script>
+</body>
+</html>

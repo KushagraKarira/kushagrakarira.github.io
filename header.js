@@ -1,7 +1,7 @@
 (() => {
   const { protocol, pathname } = window.location;
   const isLocal = protocol === 'file:';
-  const inSubdir = /(?:^|\/)(blog|poems|gallery)\//i.test(pathname);
+  const inSubdir = /(?:^|\/)(blog|poems|gallery|phinance|chatlinker)\//i.test(pathname);
   const base = inSubdir ? '../' : './';
   const head = document.head;
 
@@ -9,7 +9,7 @@
   const title = document.title || 'Kushagra Karira';
   const desc = head.querySelector('meta[name="description"]')?.content || 'Developer, Designer & MBA';
   const cleanPath = pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
-  const canonicalUrl = `https://kushagrakarira.com${inSubdir ? cleanPath.replace(/^.*(\/(blog|poems|gallery)\/.*)$/i, '$1') : cleanPath.replace(/^.*(\/[^/]*)$/, '$1')}`;
+  const canonicalUrl = `https://kushagrakarira.com${inSubdir ? cleanPath.replace(/^.*(\/(blog|poems|gallery|phinance|chatlinker)\/.*)$/i, '$1') : cleanPath.replace(/^.*(\/[^/]*)$/, '$1')}`;
 
   const ensureTag = (selector, tagName, attrs) => {
     if (head.querySelector(selector)) return;

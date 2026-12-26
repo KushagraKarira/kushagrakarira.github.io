@@ -51,12 +51,20 @@ jobs:
           vendor.mkdir(parents=True)
 
           skip_dirs = {".git", ".github", "dist", "src-tauri", "node_modules"}
+          skip_files = {("Phinance", "data.csv")}
+
+          def make_ignore(base_rel):
+              def _ignore(dirpath, names):
+                  rel = Path(dirpath).resolve().relative_to(root.resolve())
+                  return {n for n in names if (rel.as_posix(), n) in skip_files}
+              return _ignore
+
           for item in root.iterdir():
               if item.name in skip_dirs or item.name.startswith("."):
                   continue
               dest = dist / item.name
               if item.is_dir():
-                  shutil.copytree(item, dest)
+                  shutil.copytree(item, dest, ignore=make_ignore(item.name))
               else:
                   shutil.copy2(item, dest)
 
@@ -86,7 +94,11 @@ jobs:
               re.IGNORECASE,
           )
 
-          for html_path in list(dist.glob("*.html")):
+          for html_path in sorted(dist.rglob("*.html")):
+              rel_dir = html_path.parent.relative_to(dist)
+              if rel_dir.parts and rel_dir.parts[0] == "vendor":
+                  continue
+              prefix = "/" if str(rel_dir) == "." else f"/{rel_dir.as_posix()}/"
               text = html_path.read_text(encoding="utf-8", errors="ignore")
               text = gfont_re.sub("", text)
 
@@ -98,12 +110,13 @@ jobs:
               text = script_re.sub(repl_script, text)
               text = worker_re.sub(lambda m: f'{m.group(1)}{fetch_vendor(m.group(2))}{m.group(1)}', text)
               text = text.replace("https://kushagrakarira.com/", "/")
-              text = re.sub(r'(href|src)=["\']\./', r'\1="/', text)
+              text = re.sub(r'(href|src)=["\']\.\./', r'\1="/', text)
+              text = re.sub(r'(href|src)=["\']\./', rf'\1="{prefix}', text)
 
               html_path.write_text(text, encoding="utf-8")
 
               if html_path.name.lower() not in ("index.html", "404.html"):
-                  clean_dir = dist / html_path.stem
+                  clean_dir = html_path.parent / html_path.stem
                   clean_dir.mkdir(exist_ok=True)
                   (clean_dir / "index.html").write_text(text, encoding="utf-8")
           EOF

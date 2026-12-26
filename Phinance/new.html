@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Companies — Kushagra Karira</title>
+<meta name="description" content="Searchable Indian new companies dataset viewer.">
+<meta name="author" content="Kushagra Karira">
+<meta name="theme-color" content="#3584e4">
+<link rel="canonical" href="https://kushagrakarira.com/Phinance/new">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kushagra Karira">
+<meta property="og:title" content="New Companies — Kushagra Karira">
+<meta property="og:description" content="Searchable Indian new companies dataset viewer.">
+<meta property="og:url" content="https://kushagrakarira.com/Phinance/new">
+<meta property="og:image" content="https://kushagrakarira.com/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<script src="../header.js" defer></script>
+<style>
+body{padding:0 0 28px}
+.wrap{overflow-x:auto;border-radius:16px;background:var(--surface-alt);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:.86em;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid var(--surface-border);white-space:nowrap}
+th{background:var(--accent);color:var(--on-accent);position:sticky;top:0;font-weight:600}
+tr:last-child td{border-bottom:0}
+#moreBtn{margin-top:8px;text-align:center}
+</style>
+</head>
+<body class="wide">
+<header class="hbar">
+  <a class="button" href="./" aria-label="Back to Phinance">←</a>
+  <strong>New Companies</strong>
+  <span id="count" class="dim" style="font-size:.8em">Loading…</span>
+</header>
+
+<input id="filter" class="single" type="search" placeholder="Filter rows (name, CIN, state, city, activity)…">
+<div class="wrap"><table id="csvTable"></table></div>
+<button id="moreBtn" class="single" type="button" style="display:none">Show more</button>
+
+<script>
+const PAGE_SIZE=200;
+let headers=[],rows=[],filtered=[],shown=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function parseCsvLine(line){
+  const out=[];
+  let cur='',inQuotes=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(inQuotes){
+      if(ch==='"'&&line[i+1]==='"'){cur+='"';i++;}
+      else if(ch==='"')inQuotes=false;
+      else cur+=ch;
+    }else{
+      if(ch==='"')inQuotes=true;
+      else if(ch===','){out.push(cur.trim());cur='';}
+      else cur+=ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function renderSlice(reset=false){
+  const table=$('csvTable');
+  if(reset){
+    shown=0;
+    table.innerHTML=`<thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody></tbody>`;
+  }
+  const tbody=table.querySelector('tbody');
+  const next=filtered.slice(shown,shown+PAGE_SIZE);
+  const html=next.map(r=>`<tr>${headers.map((_,i)=>`<td>${esc(r[i])}</td>`).join('')}</tr>`).join('');
+  tbody.insertAdjacentHTML('beforeend',html);
+  shown+=next.length;
+  $('count').textContent=`${shown.toLocaleString()} / ${filtered.length.toLocaleString()} rows`;
+  const btn=$('moreBtn');
+  if(shown<filtered.length){
+    btn.style.display='block';
+    btn.textContent=`Show next ${Math.min(PAGE_SIZE,filtered.length-shown).toLocaleString()} rows`;
+  }else{
+    btn.style.display='none';
+  }
+}
+
+function applyFilter(q=''){
+  const term=q.trim().toLowerCase();
+  filtered=term?rows.filter(r=>r.some(c=>c.toLowerCase().includes(term))):rows;
+  renderSlice(true);
+}
+
+fetch('data.csv').then(r=>{
+  if(!r.ok)throw new Error(`HTTP ${r.status}`);
+  return r.text();
+}).then(txt=>{
+  const lines=txt.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length){$('count').textContent='Empty dataset';return;}
+  headers=parseCsvLine(lines[0]);
+  rows=lines.slice(1).map(parseCsvLine);
+  applyFilter();
+}).catch(()=>{$('count').textContent='data.csv unavailable';});
+
+let timer=null;
+$('filter').oninput=e=>{
+  clearTimeout(timer);
+  timer=setTimeout(()=>applyFilter(e.target.value),150);
+};
+$('moreBtn').onclick=()=>renderSlice(false);
+</script>
+</body>
+</html>

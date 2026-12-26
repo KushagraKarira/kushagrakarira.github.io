@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exchange Rates — Kushagra Karira</title>
+<meta name="description" content="Live currency exchange rate matrix.">
+<meta name="author" content="Kushagra Karira">
+<meta name="theme-color" content="#3584e4">
+<link rel="canonical" href="https://kushagrakarira.com/Phinance/moni">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kushagra Karira">
+<meta property="og:title" content="Exchange Rates — Kushagra Karira">
+<meta property="og:description" content="Live currency exchange rate matrix.">
+<meta property="og:url" content="https://kushagrakarira.com/Phinance/moni">
+<meta property="og:image" content="https://kushagrakarira.com/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../style.css">
+<script src="../header.js" defer></script>
+<style>
+body{padding:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border-radius:18px;overflow:hidden}
+.cell{background:var(--surface-alt);padding:10px 8px;text-align:center;cursor:pointer;user-select:none;transition:background .15s}
+@media(hover:hover){.cell:hover{background:var(--accent-soft)}}
+.cell.selected{background:var(--accent);color:var(--on-accent)}
+.cell.selected .sub{opacity:.9}
+.code{font-weight:700;font-size:1em}
+.sub{font-size:.72em;opacity:.75;margin-top:2px}
+</style>
+</head>
+<body>
+<header class="hbar">
+  <a class="button" href="./" aria-label="Back to Phinance">←</a>
+  <div style="text-align:center">
+    <div style="font-weight:700">Exchange Rates</div>
+    <div id="hint" class="dim" style="font-size:.75em">Select 2+ currencies in order</div>
+  </div>
+  <button type="button" id="resetBtn">Reset</button>
+</header>
+
+<div id="grid" class="grid"></div>
+
+<script>
+const URL_API='https://openexchangerates.org/api/latest.json?app_id=e2b801d9e8d847c18918fe90710678f4';
+const CURRENCIES=[
+  ['USD','United States'],['EUR','European Union'],['GBP','United Kingdom'],['JPY','Japan'],
+  ['CAD','Canada'],['AUD','Australia'],['CHF','Switzerland'],['CNY','China'],
+  ['HKD','Hong Kong'],['NZD','New Zealand'],['SEK','Sweden'],['KRW','South Korea'],
+  ['SGD','Singapore'],['TRY','Turkey'],['INR','India'],['RUB','Russia'],
+  ['BRL','Brazil'],['MXN','Mexico'],['ZAR','South Africa'],['AED','UAE'],
+  ['SAR','Saudi Arabia'],['THB','Thailand'],['IDR','Indonesia'],['PHP','Philippines']
+];
+let rates=null,selected=[];
+const $=id=>document.getElementById(id);
+
+async function getRates(){
+  if(rates)return rates;
+  const r=await fetch(URL_API);
+  if(!r.ok)throw new Error(`HTTP ${r.status}`);
+  const d=await r.json();
+  if(!d?.rates)throw new Error('No rates returned');
+  rates=d.rates;return rates;
+}
+
+async function render(){
+  let r=null;
+  if(selected.length>1){
+    try{
+      r=await getRates();
+    }catch(err){
+      $('hint').textContent='Failed to load rates — check connection';
+    }
+  }
+  document.querySelectorAll('.cell').forEach(el=>{
+    const idx=selected.indexOf(el.dataset.code);
+    el.classList.toggle('selected',idx>-1);
+    const sub=el.querySelector('.sub');
+    if(idx>-1&&r&&idx<selected.length-1){
+      const next=selected[idx+1],val=(r[next]/r[el.dataset.code]).toFixed(4);
+      sub.innerHTML=`<span class="mono">→ ${val} ${next}</span>`;
+    }else{
+      sub.textContent=el.dataset.name;
+    }
+  });
+  if(selected.length<2)$('hint').textContent='Select 2+ currencies in order';
+  else if(r)$('hint').textContent=selected.join(' → ');
+}
+
+CURRENCIES.forEach(([code,name])=>{
+  const d=document.createElement('div');
+  d.className='cell';d.dataset.code=code;d.dataset.name=name;
+  d.innerHTML=`<div class="code">${code}</div><div class="sub">${name}</div>`;
+  d.onclick=()=>{
+    const i=selected.indexOf(code);
+    if(i>-1)selected.splice(i,1);else selected.push(code);
+    render();
+  };
+  $('grid').appendChild(d);
+});
+$('resetBtn').onclick=()=>{selected=[];render();};
+</script>
+</body>
+</html>
