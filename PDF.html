@@ -26,17 +26,6 @@
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <style>
-body{padding:0 0 72px}
-.sr-only{position:fixed;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
-.hbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 0;background:var(--bg)}
-.hbar a,.hbar button{width:auto;min-height:34px;padding:6px 11px;border-radius:10px;font-size:.86em;margin:0;text-align:center}
-.hacts{display:flex;gap:6px;align-items:center}
-.suggested{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:600}
-button:disabled{opacity:.45;cursor:not-allowed}
-.destructive{color:var(--destructive)!important}
-.seg{display:flex;gap:1px;background:var(--seg-bg);border-radius:12px;overflow:hidden;margin-bottom:8px}
-.seg button{flex:1;margin:0;border-radius:0;text-align:center;min-height:36px;font-size:.86em;display:flex;align-items:center;justify-content:center;padding:6px 8px}
-.seg button.active{background:var(--accent-soft);font-weight:600}
 .toolbar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .toolbar .seg{flex:1;margin:0;min-width:210px}
 .range-box{display:flex;gap:4px;align-items:center;flex:1;min-width:170px}
@@ -58,10 +47,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.75;max-width:95px}
 .thumb{height:150px;background:var(--surface);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in;position:relative}
 .thumb img{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:0;transition:transform .2s}
-.badge{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.65);color:#fff;font-size:.68em;padding:1px 6px;border-radius:6px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb .badge{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.65);color:#fff;font-size:.68em;padding:1px 6px;border-radius:6px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
 .pacts{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
 .pacts button{padding:7px 2px;min-height:32px;text-align:center;font-size:.82em;border-radius:8px;margin:0}
-.selbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--seg-bg);box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px 8px;border-radius:14px;max-width:95vw;overflow-x:auto}
+.selbar{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:105;display:none;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--seg-bg);box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px 8px;border-radius:14px;max-width:95vw;overflow-x:auto}
 .selbar.show{display:flex}
 .selbar span{font-size:.8em;font-weight:600;padding:0 4px;white-space:nowrap}
 .selbar button{width:auto;min-height:32px;padding:5px 10px;margin:0;border-radius:8px;font-size:.8em;white-space:nowrap}
@@ -71,7 +60,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .mrow{display:flex;gap:1px;margin-block:1px}
 .mrow input{margin:0}
 .mrow button{width:auto;margin:0;padding:0 12px}
-.drop-over{outline:2px dashed var(--accent)!important;background:var(--accent-soft)!important}
 dialog.viewer{border:none;border-radius:16px;background:var(--surface);color:inherit;padding:12px;width:min(94vw,760px);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog.viewer::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 .vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -84,11 +72,12 @@ dialog.viewer::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
 </style>
 </head>
 <body>
+<nav class="header" data-site-header></nav>
 <header class="hbar">
   <a class="button" href="/" aria-label="Home">←</a>
-  <div style="text-align:center;flex:1;min-width:0">
-    <div style="font-weight:700">PDF Studio</div>
-    <div id="statusBar" style="font-size:.75em;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">0 pages loaded</div>
+  <div class="hbar-title">
+    <strong>PDF Studio</strong>
+    <div id="statusBar" class="hbar-sub">0 pages loaded</div>
   </div>
   <div class="hacts">
     <button type="button" id="btnPreview" style="display:none" title="Preview assembled PDF">Preview</button>

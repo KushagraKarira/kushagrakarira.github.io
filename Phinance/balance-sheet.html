@@ -23,30 +23,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
-<style>
-body{padding:0 0 28px}
-.search-row{display:flex;gap:2px}
-.search-row input{margin:0;border-radius:var(--radius-lg) 0 0 var(--radius-lg);text-transform:uppercase}
-.search-row button{width:auto;margin:0;padding:10px 18px;border-radius:0 var(--radius-lg) var(--radius-lg) 0;text-align:center}
-.box{background:var(--surface-alt);border-radius:16px;overflow:hidden;margin-top:10px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:10px 15px;border-bottom:1px solid var(--surface-border);font-size:.9em}
-.row:last-child{border-bottom:0}
-</style>
 </head>
 <body>
+<nav class="header" data-site-header></nav>
 <header class="hbar">
   <a class="button" href="./" aria-label="Back to Phinance">←</a>
   <strong>Balance Sheet</strong>
-  <span style="width:34px"></span>
+  <span class="hbar-spacer"></span>
 </header>
 
 <form id="bsForm" class="search-row">
-  <input id="sym" type="text" placeholder="Ticker (e.g. AAPL, MSFT)" required>
+  <input id="sym" type="text" placeholder="Ticker (e.g. AAPL, MSFT)" style="text-transform:uppercase" required>
   <button type="submit" class="suggested">→</button>
 </form>
 
-<p id="status" class="dim" style="text-align:center"></p>
-<div id="sheet" class="box" style="display:none"></div>
+<p id="status" class="dim status-msg"></p>
+<div id="sheet" class="list-box" style="display:none"></div>
 
 <script>
 const KEY='5b38085c4451c128b9b0919a0dffab8f',$=id=>document.getElementById(id);
@@ -70,7 +62,7 @@ $('bsForm').onsubmit=async e=>{
     $('status').textContent=`${bs.symbol||s} • Period: ${bs.date||'Latest'} (${bs.reportedCurrency||'USD'})`;
     $('sheet').innerHTML=Object.entries(bs)
       .filter(([k,v])=>v!==null&&v!==''&&!['link','finalLink','cik','fillingDate','acceptedDate'].includes(k))
-      .map(([k,v])=>`<div class="row"><span>${esc(labelize(k))}</span><strong class="mono">${esc(fmtVal(v))}</strong></div>`).join('');
+      .map(([k,v])=>`<div class="list-row"><span>${esc(labelize(k))}</span><strong class="mono">${esc(fmtVal(v))}</strong></div>`).join('');
     $('sheet').style.display='block';
   }catch(err){
     $('status').textContent=err.message||'Failed to load balance sheet.';

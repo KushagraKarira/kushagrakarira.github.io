@@ -24,25 +24,18 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
-<style>
-body{padding:0 0 28px}
-.wrap{overflow-x:auto;border-radius:16px;background:var(--surface-alt);margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:.9em;text-align:left}
-th,td{padding:10px 14px;border-bottom:1px solid var(--surface-border)}
-th{background:var(--accent);color:var(--on-accent);font-weight:600}
-tr:last-child td{border-bottom:0}
-</style>
 </head>
 <body>
+<nav class="header" data-site-header></nav>
 <header class="hbar">
   <a class="button" href="./" aria-label="Back to Phinance">←</a>
   <strong>Industry Trends</strong>
-  <span style="width:34px"></span>
+  <span class="hbar-spacer"></span>
 </header>
 
-<p id="status" class="dim" style="text-align:center">Prototype — fetching Alpha Vantage intraday series…</p>
-<div class="wrap">
-  <table id="stockTable">
+<p id="status" class="dim status-msg">Prototype — fetching Alpha Vantage intraday series…</p>
+<div class="table-wrap">
+  <table id="stockTable" class="data-table">
     <thead>
       <tr>
         <th>Industry</th>

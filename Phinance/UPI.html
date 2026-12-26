@@ -25,25 +25,22 @@
 <script src="../header.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/easyqrcodejs@4.4.0/dist/easy.qrcode.min.js" integrity="sha384-+msAeGA4SDWqg3QlvhnOFkKTxWmkw1UYWRWfmVvvo3GMzKKqx/EsBzMKvfK0KejT" crossorigin="anonymous"></script>
 <style>
-body{padding:0 0 28px}
-.panel{background:var(--surface-alt);border-radius:var(--radius-lg);padding:18px}
 label{display:block;font-size:.86em;font-weight:600;margin:10px 0 4px}
 label:first-of-type{margin-top:0}
-.panel input,.panel select{border-radius:14px}
-.panel button{border-radius:14px;margin-top:14px;text-align:center}
-#status{text-align:center;margin:10px 0 0}
+.panel button{margin-top:14px;text-align:center}
 #qr-code{margin-top:16px;display:flex;justify-content:center}
 #qr-code canvas{border-radius:12px;background:#fff;padding:6px;max-width:100%;height:auto}
-.actions{display:none;gap:8px;margin-top:12px}
+.actions{display:none;margin-top:12px}
 .actions.show{display:flex}
-.actions button{margin-top:0;flex:1}
+.actions button{margin-top:0}
 </style>
 </head>
 <body>
+<nav class="header" data-site-header></nav>
 <header class="hbar">
   <a class="button" href="./" aria-label="Back to Phinance">←</a>
   <strong>UPI QR Generator</strong>
-  <span style="width:34px"></span>
+  <span class="hbar-spacer"></span>
 </header>
 
 <div class="panel">
@@ -71,7 +68,7 @@ label:first-of-type{margin-top:0}
   <input type="text" id="notes" placeholder="Enter Notes">
 
   <button type="button" class="suggested" onclick="generateQRCode()">Generate QR Code</button>
-  <p id="status" class="dim"></p>
+  <p id="status" class="dim status-msg"></p>
   <div id="qr-code"></div>
 
   <div id="actions" class="actions">

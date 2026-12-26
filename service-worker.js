@@ -1,4 +1,4 @@
-const CACHE_NAME = 'site-cache-v9';
+const CACHE_NAME = 'site-cache-v10';
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 
@@ -14,7 +14,6 @@ const PRECACHE_URLS = [
   '/Phinance/stoks',
   '/Phinance/moni',
   '/Phinance/UPI',
-  '/Phinance/trend',
   '/ChatLinker/',
   '/about',
   '/Blog',
@@ -24,7 +23,9 @@ const PRECACHE_URLS = [
   '/style.css',
   '/header.js',
   '/favicon.svg',
+  '/icon.svg',
   '/icon.png',
+  '/icon-maskable.png',
   '/apple-touch-icon.png',
   '/manifest.webmanifest',
   '/images/icons/home.svg',
@@ -74,7 +75,7 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
-  // Cache-first for version-pinned CDN libraries used by /MD and /PDF
+  // Cache-first for version-pinned CDN libraries used by /MD, /PDF, and /Phinance/UPI
   if (TRUSTED_CDNS.has(url.hostname)) {
     event.respondWith(
       caches.match(request).then(cached => {

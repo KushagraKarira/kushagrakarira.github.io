@@ -24,7 +24,6 @@
 <link rel="stylesheet" href="./style.css">
 <script src="./header.js" defer></script>
 <style>
-body{padding:0 12px 24px}
 .hbar{flex-wrap:wrap;gap:8px}
 .hbar a,.hbar button,.pill{min-height:32px;padding:5px 11px;font-size:.85em}
 .hgrp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -72,10 +71,10 @@ textarea#scratch{min-height:128px;border-radius:10px;background:var(--surface);m
 .pomo{display:flex;align-items:center;gap:5px}
 .pomo button{width:auto;min-height:26px;padding:2px 8px;border-radius:7px;font-size:.78em;margin:0}
 input[type=range]{width:100%;padding:0;min-height:20px;accent-color:var(--accent);margin:0}
-.badge{padding:2px 7px;border-radius:999px;font-size:.76em;font-weight:700;background:var(--surface)}
 </style>
 </head>
 <body class="dashboard">
+<nav class="header" data-site-header></nav>
 <header class="hbar">
   <div class="hgrp">
     <a class="button" href="/" aria-label="Home">←</a>

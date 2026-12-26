@@ -43,6 +43,16 @@ jobs:
               if any(p.startswith(".") for p in f.parts):
                   continue
               text = f.read_text(encoding="utf-8", errors="ignore")
+              if not re.search(r'<link[^>]+href=["\'][^"\']*style\.css["\']', text):
+                  raise SystemExit(f"Missing style.css link in {f}")
+              if not re.search(r'<script[^>]+src=["\'][^"\']*header\.js["\']', text):
+                  raise SystemExit(f"Missing header.js script in {f}")
+              if "manifest.webmanifest" not in text:
+                  raise SystemExit(f"Missing manifest.webmanifest link in {f}")
+              if "data-site-header" not in text:
+                  raise SystemExit(f"Missing unified nav.header (data-site-header) in {f}")
+              if "serviceWorker.register" in text:
+                  raise SystemExit(f"Inline serviceWorker.register found in {f}; register only via header.js")
               for target in attr_re.findall(text):
                   if target.startswith(("http://", "https://", "mailto:", "monero:", "#", "data:", "${", "javascript:")):
                       continue

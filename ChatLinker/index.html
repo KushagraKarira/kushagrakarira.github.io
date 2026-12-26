@@ -24,28 +24,25 @@
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 <style>
-body{padding:0 0 28px}
-.panel{background:var(--surface-alt);border-radius:var(--radius-lg);padding:18px;display:flex;flex-direction:column;gap:12px}
+.panel{display:flex;flex-direction:column;gap:12px}
 .phone-row{display:grid;grid-template-columns:1.05fr 1.45fr;gap:8px}
 .phone-row>*{min-width:0}
 @media(max-width:460px){.phone-row{grid-template-columns:1fr}}
-.panel select,.panel input,.panel textarea,.panel button,.actions a.button,.actions button{border-radius:14px}
 .panel textarea{resize:vertical;min-height:84px}
-.panel button,.actions a.button,.actions button{text-align:center}
-.actions{display:flex;gap:8px}
-.actions>*{flex:1}
+.panel button{text-align:center}
 #preview{display:none;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--surface-border)}
 #preview.show{display:flex}
 #previewUrl{font-size:.8em;word-break:break-all;text-align:center}
-#status{text-align:center;margin:0;min-height:1.2em}
+#status{margin:0;min-height:1.2em}
 .credit{text-align:center;font-size:.82em;opacity:.7;margin-top:14px}
 </style>
 </head>
 <body>
+<nav class="header" data-site-header></nav>
 <header class="hbar">
   <a class="button" href="/" aria-label="Home">←</a>
   <strong>ChatLinker</strong>
-  <span style="width:34px"></span>
+  <span class="hbar-spacer"></span>
 </header>
 
 <form id="chatForm" class="panel">
@@ -276,7 +273,7 @@ body{padding:0 0 28px}
       <button type="button" id="copyBtn">Copy Link</button>
     </div>
   </div>
-  <p id="status" class="dim" aria-live="polite"></p>
+  <p id="status" class="dim status-msg" aria-live="polite"></p>
 </form>
 
 <p class="credit">Send WhatsApp messages without saving contacts. Paste a full <code>+code</code> number to override the selector.</p>

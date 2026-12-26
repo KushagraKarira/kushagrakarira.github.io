@@ -24,16 +24,13 @@
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 <style>
-body{padding:0 0 28px}
-.wrap{overflow-x:auto;border-radius:16px;background:var(--surface-alt);margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:.86em;text-align:left}
-th,td{padding:10px 12px;border-bottom:1px solid var(--surface-border);white-space:nowrap}
-th{background:var(--accent);color:var(--on-accent);position:sticky;top:0;font-weight:600}
-tr:last-child td{border-bottom:0}
+.data-table{font-size:.86em}
+.data-table th,.data-table td{white-space:nowrap}
 #moreBtn{margin-top:8px;text-align:center}
 </style>
 </head>
 <body class="wide">
+<nav class="header" data-site-header></nav>
 <header class="hbar">
   <a class="button" href="./" aria-label="Back to Phinance">←</a>
   <strong>New Companies</strong>
@@ -41,7 +38,7 @@ tr:last-child td{border-bottom:0}
 </header>
 
 <input id="filter" class="single" type="search" placeholder="Filter rows (name, CIN, state, city, activity)…">
-<div class="wrap"><table id="csvTable"></table></div>
+<div class="table-wrap"><table id="csvTable" class="data-table"></table></div>
 <button id="moreBtn" class="single" type="button" style="display:none">Show more</button>
 
 <script>

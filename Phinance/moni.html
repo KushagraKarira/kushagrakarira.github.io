@@ -24,7 +24,6 @@
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 <style>
-body{padding:0 0 28px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;border-radius:18px;overflow:hidden}
 .cell{background:var(--surface-alt);padding:10px 8px;text-align:center;cursor:pointer;user-select:none;transition:background .15s}
 @media(hover:hover){.cell:hover{background:var(--accent-soft)}}
@@ -35,11 +34,12 @@ body{padding:0 0 28px}
 </style>
 </head>
 <body>
+<nav class="header" data-site-header></nav>
 <header class="hbar">
   <a class="button" href="./" aria-label="Back to Phinance">←</a>
-  <div style="text-align:center">
-    <div style="font-weight:700">Exchange Rates</div>
-    <div id="hint" class="dim" style="font-size:.75em">Select 2+ currencies in order</div>
+  <div class="hbar-title">
+    <strong>Exchange Rates</strong>
+    <div id="hint" class="hbar-sub">Select 2+ currencies in order</div>
   </div>
   <button type="button" id="resetBtn">Reset</button>
 </header>

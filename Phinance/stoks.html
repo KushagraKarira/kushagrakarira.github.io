@@ -24,7 +24,6 @@
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 <style>
-body{padding:0 0 28px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
 .card{background:var(--surface-alt);border-radius:14px;padding:10px 12px;border:1px solid var(--surface-border);min-width:0}
@@ -32,19 +31,17 @@ body{padding:0 0 28px}
 .name{font-size:.76em;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
 .price{font-size:.95em;font-weight:600}
 .chg{font-size:.82em;font-weight:600}
-.positive{color:#26a269}
-.negative{color:var(--destructive)}
-.zero{opacity:.7}
 </style>
 </head>
 <body class="wide">
+<nav class="header" data-site-header></nav>
 <header class="hbar">
   <a class="button" href="./" aria-label="Back to Phinance">←</a>
   <strong>Stock Prices</strong>
   <button type="button" id="refreshBtn">Refresh</button>
 </header>
 
-<p id="status" class="dim" style="text-align:center">Loading stock prices…</p>
+<p id="status" class="dim status-msg">Loading stock prices…</p>
 <div id="stock-grid" class="grid"></div>
 
 <script>
