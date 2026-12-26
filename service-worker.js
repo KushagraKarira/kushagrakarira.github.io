@@ -1,4 +1,4 @@
-const CACHE_NAME = 'site-cache-v12';
+const CACHE_NAME = 'site-cache-v13';
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 
