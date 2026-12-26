@@ -27,9 +27,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous"></script>
 <style>
-.fmtbar{display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.fmtbar{display:flex;align-items:center;gap:3px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
 .fmtbar::-webkit-scrollbar{display:none}
-.fmtbar button{width:auto;min-height:30px;padding:4px 10px;margin:0;border-radius:8px;font-size:.8em;white-space:nowrap;flex-shrink:0}
+.fmtbar button{width:auto;min-height:30px;padding:4px 9px;margin:0;border-radius:8px;font-size:.8em;white-space:nowrap;flex-shrink:0}
+.fmtbar .fmt-sep{width:1px;height:18px;background:rgba(128,128,128,.28);margin:0 4px;flex-shrink:0}
 .panel{border-radius:14px;padding:10px;margin-bottom:10px;display:none}
 .panel.show{display:block}
 .opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
@@ -176,14 +177,37 @@ textarea#editor{min-height:320px;font-family:ui-monospace,SFMono-Regular,Menlo,m
 <div id="fmtBar" class="fmtbar" aria-label="Markdown formatting">
   <button type="button" data-fmt="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
   <button type="button" data-fmt="italic" title="Italic (Ctrl+I)"><em>I</em></button>
-  <button type="button" data-fmt="h2" title="Heading">H2</button>
-  <button type="button" data-fmt="code" title="Inline code">&lt;/&gt;</button>
+  <button type="button" data-fmt="strike" title="Strikethrough (Ctrl+Shift+X)"><s>S</s></button>
+  <button type="button" data-fmt="underline" title="Underline (HTML)"><u>U</u></button>
+  <button type="button" data-fmt="highlight" title="Highlight">Mark</button>
+  <button type="button" data-fmt="code" title="Inline code (Ctrl+E)">&lt;/&gt;</button>
+  <span class="fmt-sep" aria-hidden="true"></span>
+
+  <button type="button" data-fmt="h1" title="Heading 1">H1</button>
+  <button type="button" data-fmt="h2" title="Heading 2">H2</button>
+  <button type="button" data-fmt="h3" title="Heading 3">H3</button>
+  <span class="fmt-sep" aria-hidden="true"></span>
+
+  <button type="button" data-fmt="ul" title="Bullet list">• List</button>
+  <button type="button" data-fmt="ol" title="Numbered list">1. List</button>
+  <button type="button" data-fmt="task" title="Task checklist">☑ Task</button>
+  <button type="button" data-fmt="quote" title="Blockquote">“Quote”</button>
+  <span class="fmt-sep" aria-hidden="true"></span>
+
   <button type="button" data-fmt="link" title="Link (Ctrl+K)">Link</button>
-  <button type="button" data-fmt="list" title="Bullet list">• List</button>
-  <button type="button" data-fmt="quote" title="Quote">“Quote”</button>
+  <button type="button" data-fmt="image" title="Insert image">Image</button>
+  <button type="button" data-fmt="codeblock" title="Code block">{ }</button>
   <button type="button" data-fmt="table" title="Insert table">Table</button>
+  <button type="button" data-fmt="hr" title="Horizontal rule">―</button>
+  <span class="fmt-sep" aria-hidden="true"></span>
+
+  <button type="button" data-fmt="sup" title="Superscript">x²</button>
+  <button type="button" data-fmt="sub" title="Subscript">x₂</button>
   <button type="button" data-fmt="yaml" title="Insert YAML frontmatter">+ YAML</button>
   <button type="button" data-fmt="break" title="Insert PDF page break">Page Break</button>
+  <button type="button" data-fmt="clearfmt" title="Strip basic formatting from selection">Clear</button>
+  <span class="fmt-sep" aria-hidden="true"></span>
+
   <button type="button" id="btnFindToggle" title="Find & Replace (Ctrl+H)">Find</button>
 </div>
 
@@ -440,11 +464,37 @@ function replaceAll(){
 /* ---- Formatting ---- */
 function wrapSel(before,after='',placeholder='text'){
   const s=ed.selectionStart,e=ed.selectionEnd,val=ed.value;
-  const sel=val.slice(s,e)||placeholder;
-  ed.value=val.slice(0,s)+before+sel+after+val.slice(e);
-  ed.focus();ed.setSelectionRange(s+before.length,s+before.length+sel.length);
+  const sel=val.slice(s,e);
+  if(s>=before.length&&val.slice(s-before.length,s)===before&&val.slice(e,e+after.length)===after){
+    ed.value=val.slice(0,s-before.length)+sel+val.slice(e+after.length);
+    ed.focus();ed.setSelectionRange(s-before.length,e-before.length);
+    render();return;
+  }
+  const text=sel||placeholder;
+  ed.value=val.slice(0,s)+before+text+after+val.slice(e);
+  ed.focus();ed.setSelectionRange(s+before.length,s+before.length+text.length);
   render();
 }
+
+function toggleLinePrefix(prefix){
+  const val=ed.value,s=ed.selectionStart,e=ed.selectionEnd;
+  const lineStart=val.lastIndexOf('\n',s-1)+1;
+  let lineEnd=val.indexOf('\n',e);
+  if(lineEnd===-1)lineEnd=val.length;
+  const block=val.slice(lineStart,lineEnd);
+  const lines=block.split('\n');
+  const allHave=lines.every(l=>l.startsWith(prefix));
+  const next=lines.map((l,i)=>{
+    if(allHave)return l.slice(prefix.length);
+    if(prefix==='1. ')return `${i+1}. ${l.replace(/^(\d+\.\s|- \[[ x]\]\s|[-*+]\s|>\s|#{1,6}\s)/,'')}`;
+    if(/^#{1,6}\s$/.test(prefix))return prefix+l.replace(/^#{1,6}\s/,'');
+    return prefix+l;
+  }).join('\n');
+  ed.value=val.slice(0,lineStart)+next+val.slice(lineEnd);
+  ed.focus();ed.setSelectionRange(lineStart,lineStart+next.length);
+  render();
+}
+
 function insertBlock(text){
   const s=ed.selectionStart,val=ed.value;
   const prefix=s>0&&val[s-1]!=='\n'?'\n\n':'';
@@ -453,16 +503,42 @@ function insertBlock(text){
   ed.focus();ed.setSelectionRange(pos,pos);
   render();
 }
+
 function applyFormat(kind){
   if(kind==='bold')wrapSel('**','**','bold');
   else if(kind==='italic')wrapSel('*','*','italic');
+  else if(kind==='strike')wrapSel('~~','~~','strikethrough');
+  else if(kind==='underline')wrapSel('<u>','</u>','underlined');
+  else if(kind==='highlight')wrapSel('<mark>','</mark>','highlighted');
   else if(kind==='code')wrapSel('`','`','code');
+  else if(kind==='sup')wrapSel('<sup>','</sup>','2');
+  else if(kind==='sub')wrapSel('<sub>','</sub>','2');
+  else if(kind==='h1')toggleLinePrefix('# ');
+  else if(kind==='h2')toggleLinePrefix('## ');
+  else if(kind==='h3')toggleLinePrefix('### ');
+  else if(kind==='ul')toggleLinePrefix('- ');
+  else if(kind==='ol')toggleLinePrefix('1. ');
+  else if(kind==='task')toggleLinePrefix('- [ ] ');
+  else if(kind==='quote')toggleLinePrefix('> ');
   else if(kind==='link')wrapSel('[','](https://)','link text');
-  else if(kind==='h2')insertBlock('## Heading');
-  else if(kind==='list')insertBlock('- Item 1\n- Item 2');
-  else if(kind==='quote')insertBlock('> Quote');
-  else if(kind==='table')insertBlock('| Column 1 | Column 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |');
+  else if(kind==='image')wrapSel('![','](https://)','alt text');
+  else if(kind==='codeblock'){
+    const sel=ed.value.slice(ed.selectionStart,ed.selectionEnd)||'code here';
+    insertBlock('```\n'+sel+'\n```');
+  }
+  else if(kind==='table')insertBlock('| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n| Cell 1 | Cell 2 | Cell 3 |');
+  else if(kind==='hr')insertBlock('---');
   else if(kind==='break')insertBlock('<!-- pagebreak -->');
+  else if(kind==='clearfmt'){
+    const s=ed.selectionStart,e=ed.selectionEnd;
+    if(s===e)return;
+    const cleaned=ed.value.slice(s,e)
+      .replace(/(\*\*|\*|~~|`|<\/?(?:u|mark|sup|sub)>)/g,'')
+      .replace(/^(#{1,6}\s|>\s|- \[[ x]\]\s|[-*+]\s|\d+\.\s)/gm,'');
+    ed.value=ed.value.slice(0,s)+cleaned+ed.value.slice(e);
+    ed.focus();ed.setSelectionRange(s,s+cleaned.length);
+    render();
+  }
   else if(kind==='yaml'){
     if(/^---\r?\n/.test(ed.value)){wc.textContent='YAML frontmatter already present';return;}
     const tpl=`---\ntitle: Untitled Document\nauthor: \ndate: ${new Date().toISOString().slice(0,10)}\ntheme: sans\npaper: a4\nmargin: 20\n---\n\n`;
@@ -635,6 +711,8 @@ window.addEventListener('DOMContentLoaded',()=>{
       if(k==='b'){e.preventDefault();applyFormat('bold');}
       else if(k==='i'){e.preventDefault();applyFormat('italic');}
       else if(k==='k'){e.preventDefault();applyFormat('link');}
+      else if(k==='e'){e.preventDefault();applyFormat('code');}
+      else if(k==='x'&&e.shiftKey){e.preventDefault();applyFormat('strike');}
       else if(k==='h'||k==='f'){e.preventDefault();openFind();}
     }
   });
