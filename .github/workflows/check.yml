@@ -1,0 +1,83 @@
+name: Site checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check JS, inline scripts, local links & bundler
+        run: |
+          set -euo pipefail
+          node --check header.js
+          node --check service-worker.js
+          python3 -m py_compile .github/scripts/bundle.py
+          python3 - <<'EOF'
+          import importlib.util
+          import re
+          import subprocess
+          import tempfile
+          from pathlib import Path
+
+          repo = Path(".")
+          attr_re = re.compile(r'\b(?:href|src)=["\']([^"\']+)["\']', re.I)
+          script_body_re = re.compile(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', re.S | re.I)
+          broken = []
+          js_count = 0
+
+          for f in sorted(repo.rglob("*.html")):
+              if any(p.startswith(".") for p in f.parts):
+                  continue
+              text = f.read_text(encoding="utf-8", errors="ignore")
+              for target in attr_re.findall(text):
+                  if target.startswith(("http://", "https://", "mailto:", "monero:", "#", "data:", "${", "javascript:")):
+                      continue
+                  t = target.split("?")[0].split("#")[0]
+                  if not t:
+                      continue
+                  p = repo / t.lstrip("/") if t.startswith("/") else (f.parent / t).resolve()
+                  exists = p.exists() or (p.is_dir() and (p / "index.html").exists()) or p.with_suffix(".html").exists()
+                  if not exists:
+                      broken.append((str(f), target))
+              for m in script_body_re.finditer(text):
+                  body = m.group(1).strip()
+                  if not body:
+                      continue
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", delete=True) as tf:
+                      tf.write(body)
+                      tf.flush()
+                      res = subprocess.run(["node", "--check", tf.name], capture_output=True, text=True)
+                      if res.returncode != 0:
+                          raise SystemExit(f"Inline JS error in {f}:\n{res.stderr}")
+                      js_count += 1
+
+          if broken:
+              raise SystemExit(f"Broken local links:\n" + "\n".join(f"  {a}: {b}" for a, b in broken))
+
+          spec = importlib.util.spec_from_file_location("bundle", ".github/scripts/bundle.py")
+          mod = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          with tempfile.TemporaryDirectory() as td:
+              dist = Path(td) / "dist"
+              mod.bundle(repo, dist, dry_run=True)
+              assert not (dist / "Phinance/data.csv").exists()
+              assert not (dist / "Phinance/data.csv.gz").exists()
+              assert (dist / "Phinance/index.html").exists()
+              assert (dist / "ChatLinker/index.html").exists()
+
+          print(f"Checks passed: {js_count} inline JS block(s), no broken local links, dry-run bundle OK.")
+          EOF

@@ -1,0 +1,108 @@
+name: Generate xml sitemap
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "**/*.html"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sitemap_job:
+    runs-on: ubuntu-latest
+    name: Generate a sitemap
+
+    steps:
+      - name: Checkout the repo
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for added, deleted, or renamed HTML files
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only --diff-filter=ADR "$BEFORE" "${{ github.sha }}" -- '*.html')
+          if [ -n "$CHANGED" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate clean-URL sitemap.xml
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          python3 - <<'EOF'
+          import re
+          import subprocess
+          from pathlib import Path
+          from urllib.parse import quote
+          from xml.sax.saxutils import escape
+
+          base = "https://kushagrakarira.com"
+          noindex_re = re.compile(
+              r'<meta[^>]+name=["\']robots["\'][^>]+content=["\'][^"\']*noindex',
+              re.IGNORECASE,
+          )
+
+          def is_indexable(path: Path) -> bool:
+              if any(part.startswith(".") for part in path.parts):
+                  return False
+              if path.name.lower() == "404.html":
+                  return False
+              try:
+                  head = path.read_text(encoding="utf-8", errors="ignore")[:4096]
+                  if noindex_re.search(head):
+                      return False
+              except OSError:
+                  return False
+              return True
+
+          def to_clean_url(path: Path) -> str:
+              if path == Path("index.html"):
+                  return f"{base}/"
+              if path.name.lower() == "index.html":
+                  rel = path.parent.as_posix() + "/"
+              else:
+                  rel = path.with_suffix("").as_posix()
+              return f"{base}/{quote(rel, safe='/')}"
+
+          pages = [p for p in Path(".").rglob("*.html") if is_indexable(p)]
+          pages.sort(key=lambda p: (p != Path("index.html"), p.as_posix().lower()))
+
+          lines = [
+              '<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          ]
+          for p in pages:
+              loc = to_clean_url(p)
+              lastmod = subprocess.check_output(
+                  ["git", "log", "-1", "--format=%cI", "--", str(p)], text=True
+              ).strip()
+              lines.append("  <url>")
+              lines.append(f"    <loc>{escape(loc)}</loc>")
+              if lastmod:
+                  lines.append(f"    <lastmod>{escape(lastmod)}</lastmod>")
+              lines.append("  </url>")
+          lines.append("</urlset>")
+          Path("sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          EOF
+
+      - name: Create Pull Request
+        if: steps.changes.outputs.run == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          title: "Automated sitemap update"
+          body: "Automated clean-URL sitemap.xml update (excludes 404.html and noindex pages)."

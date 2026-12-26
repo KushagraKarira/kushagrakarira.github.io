@@ -1,0 +1,4 @@
+node_modules
+out.trash
+__pycache__/
+*.pyc
