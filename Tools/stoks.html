@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stock Prices — Kushagra Karira</title>
-<meta name="description" content="Real-time stock price snapshot table.">
+<meta name="description" content="Live stock market movers and ticker quote lookup.">
 <meta name="author" content="Kushagra Karira">
 <meta name="theme-color" content="#3584e4">
 <link rel="canonical" href="https://kushagrakarira.com/Tools/stoks">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kushagra Karira">
 <meta property="og:title" content="Stock Prices — Kushagra Karira">
-<meta property="og:description" content="Real-time stock price snapshot table.">
+<meta property="og:description" content="Live stock market movers and ticker quote lookup.">
 <meta property="og:url" content="https://kushagrakarira.com/Tools/stoks">
 <meta property="og:image" content="https://kushagrakarira.com/images/icon.png">
 <meta name="twitter:card" content="summary">
@@ -24,13 +24,22 @@
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 <style>
+.controls{display:grid;gap:8px;margin-top:4px}
+.seg{margin-bottom:0}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
 .card{background:var(--surface-alt);border-radius:14px;padding:10px 12px;border:1px solid var(--surface-border);min-width:0}
+.sym-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .sym{font-weight:700;font-size:.95em}
+.exch{font-size:.68em;opacity:.6;white-space:nowrap}
 .name{font-size:.76em;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
 .price{font-size:.95em;font-weight:600}
 .chg{font-size:.82em;font-weight:600}
+.quote-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.quote-close{width:auto;min-height:32px;padding:4px 10px;border-radius:10px;font-size:.82em}
+.quote-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 16px;margin-top:8px;font-size:.85em}
+@media(min-width:760px){.quote-stats{grid-template-columns:repeat(4,1fr)}}
+.stat-label{font-size:.78em;opacity:.68}
 </style>
 </head>
 <body class="wide">
@@ -41,61 +50,250 @@
   <button type="button" id="refreshBtn">Refresh</button>
 </header>
 
+<div class="controls">
+  <form id="quoteForm" class="search-row">
+    <input id="symInput" type="text" placeholder="Lookup ticker (e.g. AAPL, MSFT)" style="text-transform:uppercase" autocomplete="off" spellcheck="false">
+    <button type="submit" class="suggested">→</button>
+  </form>
+  <div class="seg" role="tablist" aria-label="Market lists">
+    <button type="button" data-tab="most-actives" class="active" aria-pressed="true">Most Active</button>
+    <button type="button" data-tab="biggest-gainers" aria-pressed="false">Gainers</button>
+    <button type="button" data-tab="biggest-losers" aria-pressed="false">Losers</button>
+  </div>
+</div>
+
+<section id="quoteBox" class="panel" style="display:none;margin-top:8px" aria-live="polite"></section>
 <p id="status" class="dim status-msg">Loading stock prices…</p>
 <div id="stock-grid" class="grid"></div>
 
 <script>
 const API_KEY='5b38085c4451c128b9b0919a0dffab8f';
-const API_URL=`https://financialmodelingprep.com/api/v3/stock/real-time-price?apikey=${API_KEY}`;
+const API_BASE='https://financialmodelingprep.com/stable';
+const LABELS={
+  'most-actives':'Most Active',
+  'biggest-gainers':'Gainers',
+  'biggest-losers':'Losers'
+};
 const $=id=>document.getElementById(id);
-let timer=null;
+const cache=new Map();
+let activeTab='most-actives';
+let reqId=0;
 
-const formatNumber=n=>Number(n??0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const formatPrice=n=>{
+  if(n===null||n===undefined||n==='')return'—';
+  const v=Number(n);
+  if(!Number.isFinite(v))return'—';
+  const decimals=v!==0&&Math.abs(v)<1?4:2;
+  return v.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+};
+
+const formatPct=n=>{
+  const v=Number(n??0);
+  if(!Number.isFinite(v))return'0.00%';
+  return`${v>0?'+':''}${v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}%`;
+};
+
+const formatCompact=n=>{
+  if(n===null||n===undefined||n==='')return'—';
+  const v=Number(n);
+  if(!Number.isFinite(v))return'—';
+  return v.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
+};
+
+const setStatus=(msg,isError=false)=>{
+  const el=$('status');
+  el.textContent=msg;
+  el.classList.toggle('destructive',isError);
+};
+
+async function fetchJson(url){
+  const res=await fetch(url);
+  const text=await res.text();
+  let data=null;
+  try{data=text?JSON.parse(text):null;}catch{}
+  if(!res.ok){
+    const msg=data?.['Error Message']||data?.message||(text&&text.length<200?text.trim():'')||`HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  if(data&&!Array.isArray(data)&&data['Error Message']){
+    throw new Error(data['Error Message']);
+  }
+  return data;
+}
 
 function renderStocks(data){
   const grid=$('stock-grid');
   grid.innerHTML='';
-  const list=data.slice(0,60);
-  list.forEach(stock=>{
-    const pct=Number(stock.changesPercentage??0);
+  data.forEach(stock=>{
+    const pct=Number(stock.changesPercentage??stock.changePercentage??0);
+    const chgVal=Number(stock.change??0);
     const cls=pct>0?'positive':pct<0?'negative':'zero';
+
     const card=document.createElement('div');
     card.className='card';
-    const sym=document.createElement('div');
+
+    const symRow=document.createElement('div');
+    symRow.className='sym-row';
+    const sym=document.createElement('span');
     sym.className='sym mono';
     sym.textContent=stock.symbol||'—';
+    const exch=document.createElement('span');
+    exch.className='exch';
+    exch.textContent=stock.exchange||'';
+    symRow.append(sym,exch);
+
     const name=document.createElement('div');
     name.className='name';
-    name.textContent=stock.companyName||'';
+    name.textContent=stock.name||stock.companyName||'';
+    name.title=name.textContent;
+
     const price=document.createElement('div');
     price.className='price mono';
-    price.textContent=formatNumber(stock.price);
+    price.textContent=formatPrice(stock.price);
+
     const chg=document.createElement('div');
     chg.className=`chg mono ${cls}`;
-    chg.textContent=`${pct>0?'+':''}${formatNumber(pct)}%`;
-    card.append(sym,name,price,chg);
+    const sign=chgVal>0?'+':'';
+    chg.textContent=`${sign}${formatPrice(chgVal)} (${formatPct(pct)})`;
+
+    card.append(symRow,name,price,chg);
     grid.appendChild(card);
   });
 }
 
-async function updateStocks(){
-  clearTimeout(timer);
+function renderQuote(q){
+  const box=$('quoteBox');
+  box.innerHTML='';
+  const pct=Number(q.changePercentage??q.changesPercentage??0);
+  const chgVal=Number(q.change??0);
+  const cls=pct>0?'positive':pct<0?'negative':'zero';
+
+  const head=document.createElement('div');
+  head.className='quote-head';
+
+  const titleWrap=document.createElement('div');
+  const title=document.createElement('div');
+  title.className='sym mono';
+  title.style.fontSize='1.15em';
+  title.textContent=`${q.symbol||'—'}${q.exchange?` · ${q.exchange}`:''}`;
+  const sub=document.createElement('div');
+  sub.className='dim';
+  sub.textContent=q.name||'';
+  titleWrap.append(title,sub);
+
+  const closeBtn=document.createElement('button');
+  closeBtn.type='button';
+  closeBtn.className='quote-close';
+  closeBtn.textContent='Close';
+  closeBtn.onclick=()=>{box.style.display='none';};
+  head.append(titleWrap,closeBtn);
+
+  const priceRow=document.createElement('div');
+  priceRow.style.display='flex';
+  priceRow.style.alignItems='baseline';
+  priceRow.style.gap='10px';
+  const price=document.createElement('strong');
+  price.className='mono';
+  price.style.fontSize='1.45em';
+  price.textContent=formatPrice(q.price);
+  const chg=document.createElement('span');
+  chg.className=`chg mono ${cls}`;
+  chg.textContent=`${chgVal>0?'+':''}${formatPrice(chgVal)} (${formatPct(pct)})`;
+  priceRow.append(price,chg);
+
+  const stats=document.createElement('div');
+  stats.className='quote-stats';
+  const fields=[
+    ['Open',formatPrice(q.open)],
+    ['Prev Close',formatPrice(q.previousClose)],
+    ['Day Range',`${formatPrice(q.dayLow)} – ${formatPrice(q.dayHigh)}`],
+    ['52W Range',`${formatPrice(q.yearLow)} – ${formatPrice(q.yearHigh)}`],
+    ['Volume',formatCompact(q.volume)],
+    ['Market Cap',formatCompact(q.marketCap)]
+  ];
+  fields.forEach(([label,value])=>{
+    const item=document.createElement('div');
+    const lbl=document.createElement('div');
+    lbl.className='stat-label';
+    lbl.textContent=label;
+    const val=document.createElement('div');
+    val.className='mono';
+    val.textContent=value;
+    item.append(lbl,val);
+    stats.appendChild(item);
+  });
+
+  box.append(head,priceRow,stats);
+  box.style.display='block';
+}
+
+async function loadTab(tab,force=false){
+  activeTab=tab;
+  const id=++reqId;
+  document.querySelectorAll('.seg button').forEach(btn=>{
+    const active=btn.dataset.tab===tab;
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-pressed',String(active));
+  });
+
+  if(!force&&cache.has(tab)){
+    const {list,time}=cache.get(tab);
+    $('refreshBtn').disabled=false;
+    renderStocks(list);
+    setStatus(`${LABELS[tab]} • Updated ${time} • Showing ${list.length} stocks`);
+    return;
+  }
+
+  $('refreshBtn').disabled=true;
+  setStatus(`Loading ${LABELS[tab].toLowerCase()}…`);
   try{
-    const res=await fetch(API_URL);
-    const data=await res.json();
-    if(!Array.isArray(data?.stockList)||!data.stockList.length){
-      throw new Error(data?.['Error Message']||'No stock data returned.');
+    const data=await fetchJson(`${API_BASE}/${tab}?apikey=${API_KEY}`);
+    if(!Array.isArray(data)||!data.length){
+      throw new Error('No stock data returned.');
     }
-    renderStocks(data.stockList);
-    $('status').textContent=`Updated ${new Date().toLocaleTimeString()} • Showing ${Math.min(60,data.stockList.length)} stocks`;
-    timer=setTimeout(updateStocks,15000);
+    const time=new Date().toLocaleTimeString();
+    cache.set(tab,{list:data,time});
+    if(id===reqId){
+      renderStocks(data);
+      setStatus(`${LABELS[tab]} • Updated ${time} • Showing ${data.length} stocks`);
+    }
   }catch(err){
-    $('status').textContent=err.message||'Failed to load stock prices.';
+    if(id===reqId){
+      $('stock-grid').innerHTML='';
+      setStatus(err.message||'Failed to load stock prices.',true);
+    }
+  }finally{
+    if(id===reqId){
+      $('refreshBtn').disabled=false;
+    }
   }
 }
 
-$('refreshBtn').onclick=updateStocks;
-updateStocks();
+$('quoteForm').onsubmit=async e=>{
+  e.preventDefault();
+  const sym=$('symInput').value.trim().toUpperCase();
+  if(!sym)return;
+  $('quoteBox').style.display='none';
+  setStatus(`Looking up ${sym}…`);
+  try{
+    const data=await fetchJson(`${API_BASE}/quote?symbol=${encodeURIComponent(sym)}&apikey=${API_KEY}`);
+    if(!Array.isArray(data)||!data.length){
+      throw new Error(`No quote found for "${sym}".`);
+    }
+    renderQuote(data[0]);
+    const cached=cache.get(activeTab);
+    setStatus(cached?`${LABELS[activeTab]} • Updated ${cached.time} • Showing ${cached.list.length} stocks`:`Showing quote for ${sym}`);
+  }catch(err){
+    setStatus(err.message||`Failed to look up ${sym}.`,true);
+  }
+};
+
+document.querySelectorAll('.seg button').forEach(btn=>{
+  btn.onclick=()=>loadTab(btn.dataset.tab);
+});
+
+$('refreshBtn').onclick=()=>loadTab(activeTab,true);
+loadTab(activeTab);
 </script>
 </body>
 </html>
