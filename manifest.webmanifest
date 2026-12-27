@@ -23,7 +23,7 @@
     },
     {
       "name": "Dashboard",
-      "url": "/home",
+      "url": "/Tools/home",
       "description": "Clock, weather, world clocks, FX calculator, and scratchpad.",
       "icons": [{ "src": "/images/icons/home.svg", "sizes": "any", "type": "image/svg+xml" }]
     },

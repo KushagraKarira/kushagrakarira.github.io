@@ -73,7 +73,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .single{border-radius:var(--radius-lg)}
 a.button img,button img,nav.header img{width:15px;height:15px;vertical-align:middle;transition:filter .15s ease}
 
-/* === Shared Tool-Suite Utilities (/home, /MD, /PDF, /Phinance, /ChatLinker) === */
+/* === Shared Tool-Suite Utilities (/Tools/*) === */
 .sr-only{position:fixed;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .dim{opacity:.7;font-size:.85em}

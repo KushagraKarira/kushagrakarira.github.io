@@ -7,22 +7,22 @@
 <meta name="description" content="Client-side Markdown editor with Vector PDF export, YAML frontmatter, and multi-draft support by Kushagra Karira.">
 <meta name="author" content="Kushagra Karira">
 <meta name="theme-color" content="#3584e4">
-<link rel="canonical" href="https://kushagrakarira.com/MD">
+<link rel="canonical" href="https://kushagrakarira.com/Tools/MD">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kushagra Karira">
 <meta property="og:title" content="MD2PDF — Kushagra Karira">
 <meta property="og:description" content="Client-side Markdown editor with Vector PDF export, YAML frontmatter, and multi-draft support.">
-<meta property="og:url" content="https://kushagrakarira.com/MD">
+<meta property="og:url" content="https://kushagrakarira.com/Tools/MD">
 <meta property="og:image" content="https://kushagrakarira.com/icon.png">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="./style.css">
-<script src="./header.js" defer></script>
+<link rel="stylesheet" href="../style.css">
+<script src="../header.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js" integrity="sha384-QsSpx6a0USazT7nK7w8qXDgpSAPhFsb2XtpoLFQ5+X2yFN6hvCKnwEzN8M5FWaJb" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous"></script>
@@ -221,7 +221,7 @@ textarea#editor{min-height:320px;font-family:ui-monospace,SFMono-Regular,Menlo,m
 <script>
 const $=id=>document.getElementById(id);
 const ed=$('editor'),pre=$('preview'),wc=$('wcMeta'),vecBtn=$('btnVector');
-const PDF_STUDIO_URL='https://kushagrakarira.com/PDF';
+const PDF_STUDIO_URL='https://kushagrakarira.com/Tools/PDF';
 const SAMPLE=`---\ntitle: Markdown Note\nauthor: Kushagra Karira\ndate: ${new Date().toISOString().slice(0,10)}\ntheme: sans\n---\n\nWrite **bold**, *italic*, \`code\`, lists, or tables.\n\n- Crisp **Vector PDF** & seamless **PDF Studio** handoff\n- **Synced scroll** in split view\n- **YAML frontmatter**, multi-drafts, and find/replace\n\n> "Simplicity is prerequisite for reliability."`;
 
 const st={drafts:[],activeId:'',findCase:false,matches:[],matchIdx:-1,yaml:{}};
@@ -613,7 +613,7 @@ async function sendToPdfStudio(){
       meta:{title:st.yaml.title||'',author:st.yaml.author||''},
       ts:Date.now()
     });
-    const target=location.origin==='https://kushagrakarira.com'?'/PDF?from=md':`${PDF_STUDIO_URL}?from=md`;
+    const target=location.origin==='https://kushagrakarira.com'?'/Tools/PDF?from=md':`${PDF_STUDIO_URL}?from=md`;
     window.open(target,'_blank','noopener');
     render();
   }catch(err){

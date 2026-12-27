@@ -9,8 +9,8 @@ from urllib.parse import urlparse
 
 SKIP_DIRS = {".git", ".github", "dist", "src-tauri", "node_modules"}
 SKIP_FILES = {
-    ("Phinance", "data.csv"),
-    ("Phinance", "data.csv.gz"),
+    ("Tools", "data.csv"),
+    ("Tools", "data.csv.gz"),
 }
 
 SCRIPT_RE = re.compile(

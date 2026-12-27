@@ -84,10 +84,12 @@ jobs:
           with tempfile.TemporaryDirectory() as td:
               dist = Path(td) / "dist"
               mod.bundle(repo, dist, dry_run=True)
-              assert not (dist / "Phinance/data.csv").exists()
-              assert not (dist / "Phinance/data.csv.gz").exists()
-              assert (dist / "Phinance/index.html").exists()
-              assert (dist / "ChatLinker/index.html").exists()
+              assert not (dist / "Tools/data.csv").exists()
+              assert not (dist / "Tools/data.csv.gz").exists()
+              assert (dist / "Tools/ChatLinker.html").exists()
+              assert (dist / "Tools/MD.html").exists()
+              assert (dist / "Tools/PDF.html").exists()
+              assert (dist / "Tools/home.html").exists()
 
           print(f"Checks passed: {js_count} inline JS block(s), no broken local links, dry-run bundle OK.")
           EOF

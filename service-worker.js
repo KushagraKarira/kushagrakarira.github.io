@@ -1,20 +1,20 @@
-const CACHE_NAME = 'site-cache-v3';
+const CACHE_NAME = 'site-cache-v4';
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 
 const PRECACHE_URLS = [
   '/',
   '/index.html',
-  '/home',
   '/Tools',
-  '/MD',
-  '/PDF',
-  '/Phinance/balance-sheet',
-  '/Phinance/new',
-  '/Phinance/stoks',
-  '/Phinance/moni',
-  '/Phinance/UPI',
-  '/ChatLinker/',
+  '/Tools/home',
+  '/Tools/MD',
+  '/Tools/PDF',
+  '/Tools/balance-sheet',
+  '/Tools/new',
+  '/Tools/stoks',
+  '/Tools/moni',
+  '/Tools/UPI',
+  '/Tools/ChatLinker',
   '/about',
   '/Blog',
   '/Gallery',
@@ -73,7 +73,7 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
-  // Cache-first for version-pinned CDN libraries used by /MD, /PDF, and /Phinance/UPI
+  // Cache-first for version-pinned CDN libraries used by /Tools/MD, /Tools/PDF, and /Tools/UPI
   if (TRUSTED_CDNS.has(url.hostname)) {
     event.respondWith(
       caches.match(request).then(cached => {
@@ -101,7 +101,7 @@ self.addEventListener('fetch', event => {
         .then(networkResponse => {
           if (networkResponse.ok) {
             const cloned = networkResponse.clone();
-            // Store clean path without query string so /PDF?from=md caches cleanly under /PDF
+            // Store clean path without query string so /Tools/PDF?from=md caches cleanly under /Tools/PDF
             const cacheKey = url.search ? new Request(url.origin + url.pathname) : request;
             event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, cloned)));
           }

@@ -7,22 +7,22 @@
 <meta name="description" content="High-density second-monitor dashboard: live clock, astronomy, mini calendar, Open-Meteo weather/AQI/METAR, world clocks, FX calculator, and daily scratchpad.">
 <meta name="author" content="Kushagra Karira">
 <meta name="theme-color" content="#3584e4">
-<link rel="canonical" href="https://kushagrakarira.com/home">
+<link rel="canonical" href="https://kushagrakarira.com/Tools/home">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kushagra Karira">
 <meta property="og:title" content="Dashboard — Kushagra Karira">
 <meta property="og:description" content="High-density second-monitor dashboard: live clock, astronomy, mini calendar, weather, METAR/TAF, world clocks, FX calculator, and daily tools.">
-<meta property="og:url" content="https://kushagrakarira.com/home">
+<meta property="og:url" content="https://kushagrakarira.com/Tools/home">
 <meta property="og:image" content="https://kushagrakarira.com/icon.png">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="./style.css">
-<script src="./header.js" defer></script>
+<link rel="stylesheet" href="../style.css">
+<script src="../header.js" defer></script>
 <style>
 .hbar{flex-wrap:wrap;gap:8px}
 .hbar a,.hbar button,.pill{min-height:32px;padding:5px 11px;font-size:.85em}
@@ -405,7 +405,7 @@ function sendScratchToMd(){
     drafts.unshift({id,title:(firstLine||'Scratchpad Note').slice(0,40),customTitle:false,content:txt,updated:Date.now()});
     localStorage.setItem('md2pdf_drafts',JSON.stringify(drafts));
     localStorage.setItem('md2pdf_active_id',id);
-    window.open('/MD','_blank','noopener');
+    window.open('/Tools/MD','_blank','noopener');
   }catch{}
 }
 
