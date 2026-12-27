@@ -1,4 +1,4 @@
-const CACHE_NAME = 'site-cache-v4';
+const CACHE_NAME = 'site-cache-v5';
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 
@@ -21,10 +21,9 @@ const PRECACHE_URLS = [
   '/ragnarok',
   '/style.css',
   '/header.js',
-  '/favicon.svg',
-  '/icon.png',
-  '/icon-maskable.png',
-  '/apple-touch-icon.png',
+  '/images/favicon.svg',
+  '/images/icon.png',
+  '/images/apple-touch-icon.png',
   '/manifest.webmanifest',
   '/images/icons/home.svg',
   '/images/icons/pen.svg',

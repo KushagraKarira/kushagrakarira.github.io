@@ -21,15 +21,15 @@
   ensureTag('link[rel="canonical"]', 'link', { rel: 'canonical', href: canonicalUrl });
   ensureTag('meta[name="author"]', 'meta', { name: 'author', content: 'Kushagra Karira' });
   ensureTag('meta[name="theme-color"]', 'meta', { name: 'theme-color', content: '#3584e4' });
-  ensureTag('link[rel="icon"]', 'link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' });
-  ensureTag('link[rel="apple-touch-icon"]', 'link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` });
+  ensureTag('link[rel="icon"]', 'link', { rel: 'icon', href: `${base}images/favicon.svg`, type: 'image/svg+xml' });
+  ensureTag('link[rel="apple-touch-icon"]', 'link', { rel: 'apple-touch-icon', href: `${base}images/apple-touch-icon.png` });
   ensureTag('link[rel="manifest"]', 'link', { rel: 'manifest', href: `${base}manifest.webmanifest` });
   ensureTag('meta[property="og:site_name"]', 'meta', { property: 'og:site_name', content: 'Kushagra Karira' });
   ensureTag('meta[property="og:type"]', 'meta', { property: 'og:type', content: inSubdir ? 'article' : 'website' });
   ensureTag('meta[property="og:title"]', 'meta', { property: 'og:title', content: title });
   ensureTag('meta[property="og:description"]', 'meta', { property: 'og:description', content: desc });
   ensureTag('meta[property="og:url"]', 'meta', { property: 'og:url', content: canonicalUrl });
-  ensureTag('meta[property="og:image"]', 'meta', { property: 'og:image', content: 'https://kushagrakarira.com/icon.png' });
+  ensureTag('meta[property="og:image"]', 'meta', { property: 'og:image', content: 'https://kushagrakarira.com/images/icon.png' });
   ensureTag('meta[name="twitter:card"]', 'meta', { name: 'twitter:card', content: 'summary' });
 
   // 2. Service Worker Registration

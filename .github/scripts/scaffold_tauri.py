@@ -53,7 +53,7 @@ CAPABILITIES = {
 
 
 def find_icon_src() -> Path | None:
-    for name in ("icon.png", "apple-touch-icon.png"):
+    for name in ("images/icon.png", "images/apple-touch-icon.png"):
         p = Path(name)
         if p.exists():
             return p
