@@ -1,4 +1,4 @@
-const CACHE_NAME = 'site-cache-v6';
+const CACHE_NAME = 'site-cache-v7';
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 
@@ -46,11 +46,42 @@ const CDN_PRECACHE_URLS = [
   'https://cdn.jsdelivr.net/npm/easyqrcodejs@4.4.0/dist/easy.qrcode.min.js'
 ];
 
+// Cache entries in CacheStorage have no expiry TTL, so once saved they persist
+// indefinitely for offline / unreachable fallback until replaced by a newer response.
+async function networkFirst(request, { cacheKey = request, fetchInit = null, fallbackUrl = null } = {}) {
+  try {
+    const networkResponse = fetchInit ? await fetch(request, fetchInit) : await fetch(request);
+    if (networkResponse.ok) {
+      if (!networkResponse.redirected) {
+        const cloned = networkResponse.clone();
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(cacheKey, cloned);
+      }
+      return networkResponse;
+    }
+    // On server outage (5xx), prefer the last good cached copy if available.
+    if (networkResponse.status >= 500) {
+      const cached =
+        (await caches.match(cacheKey, { ignoreSearch: true })) ||
+        (fallbackUrl ? await caches.match(fallbackUrl) : null);
+      if (cached) return cached;
+    }
+    return networkResponse;
+  } catch {
+    return (
+      (await caches.match(cacheKey, { ignoreSearch: true })) ||
+      (fallbackUrl ? await caches.match(fallbackUrl) : null) ||
+      Response.error()
+    );
+  }
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => Promise.allSettled([
-        ...PRECACHE_URLS.map(url => cache.add(url)),
+        // Bypass 1-year HTTP cache headers so newly installed SW always caches fresh files.
+        ...PRECACHE_URLS.map(url => cache.add(new Request(url, { cache: 'no-cache' }))),
         ...CDN_PRECACHE_URLS.map(url => cache.add(new Request(url, { mode: 'cors' })))
       ]))
       .then(() => self.skipWaiting())
@@ -68,10 +99,11 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
 
   const url = new URL(request.url);
 
-  // Cache-first for version-pinned CDN libraries used by /Tools/MD, /Tools/PDF, and /Tools/UPI
+  // Cache-first for immutable, version-pinned CDN libraries used by /Tools/MD, /Tools/PDF, and /Tools/UPI
   if (TRUSTED_CDNS.has(url.hostname)) {
     event.respondWith(
       caches.match(request).then(cached => {
@@ -93,39 +125,27 @@ self.addEventListener('fetch', event => {
   const isHtml = request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
   const isStaticAsset = STATIC_EXTENSIONS.test(url.pathname);
 
+  // Online-first for all same-origin HTML pages, with persistent offline fallback.
   if (isHtml) {
+    // Store clean path without query string so /Tools/PDF?from=md caches cleanly under /Tools/PDF
+    const cacheKey = url.search ? new Request(url.origin + url.pathname) : request;
     event.respondWith(
-      fetch(request)
-        .then(networkResponse => {
-          if (networkResponse.ok) {
-            const cloned = networkResponse.clone();
-            // Store clean path without query string so /Tools/PDF?from=md caches cleanly under /Tools/PDF
-            const cacheKey = url.search ? new Request(url.origin + url.pathname) : request;
-            event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, cloned)));
-          }
-          return networkResponse;
-        })
-        .catch(async () =>
-          (await caches.match(request, { ignoreSearch: true })) ||
-          (await caches.match('/'))
-        )
+      networkFirst(request, {
+        cacheKey,
+        fetchInit: { cache: 'no-cache' },
+        fallbackUrl: '/'
+      })
     );
     return;
   }
 
+  // Online-first for same-origin static assets (CSS, JS, SVG, PNG, manifest) so updates
+  // apply immediately online while still keeping the last good copy indefinitely offline.
   if (isStaticAsset) {
     event.respondWith(
-      caches.match(request).then(cached => {
-        const networkFetch = fetch(request)
-          .then(networkResponse => {
-            if (networkResponse.ok) {
-              const cloned = networkResponse.clone();
-              event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, cloned)));
-            }
-            return networkResponse;
-          })
-          .catch(() => cached);
-        return cached || networkFetch;
+      networkFirst(request, {
+        cacheKey: request,
+        fetchInit: { cache: 'no-cache', credentials: 'same-origin' }
       })
     );
   }

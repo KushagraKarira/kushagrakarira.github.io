@@ -34,7 +34,7 @@
 
   // 2. Service Worker Registration
   if ('serviceWorker' in navigator && !isLocal) {
-    window.addEventListener('load', () => navigator.serviceWorker.register(`${base}service-worker.js`).catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register(`${base}service-worker.js`, { updateViaCache: 'none' }).catch(() => {}));
   }
 
   // 3. Unified Floating Bottom Header
