@@ -1,0 +1,33 @@
+name: Update Indian stock snapshots
+
+on:
+  schedule:
+    # 16:00 IST (10:30 UTC), Monday–Friday after NSE market close.
+    - cron: '30 10 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Fetch Nifty 50 quotes and balance sheets
+        run: python3 .github/scripts/fetch_india_stocks.py
+
+      - name: Commit and push updated snapshots
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- Tools/india-stocks.json Tools/india-balance-sheets.json; then
+            echo "Indian stock snapshots are already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Tools/india-stocks.json Tools/india-balance-sheets.json
+          git commit -m "Automated Indian stock snapshot update"
+          git push origin HEAD:master
