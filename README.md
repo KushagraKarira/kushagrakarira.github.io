@@ -19,7 +19,7 @@ Then open `http://localhost:8000`. Note that GitHub Pages serves clean extension
   - `/home` — Second-monitor dashboard (clock, astronomy, weather/METAR, world clocks, FX calculator, scratchpad).
   - `/MD` — Client-side Markdown editor with vector PDF export.
   - `/PDF` — Local PDF toolkit.
-  - `/Phinance/` — Balance sheet lookup, stock prices, Frankfurter FX matrix, compressed Indian companies dataset viewer (`data.csv.gz` inflated client-side via `DecompressionStream`), and UPI QR generator.
+  - `/Phinance/*` — Balance sheet lookup, stock prices, Frankfurter FX matrix, compressed Indian companies dataset viewer (`data.csv.gz` inflated client-side via `DecompressionStream`), and UPI QR generator.
   - `/ChatLinker/` — WhatsApp click-to-chat sender without saving contacts.
 - **Content**: `/Blog` (stories, thoughts, guides, and poems), `/Gallery`, `/about`, `/ragnarok`.
 
