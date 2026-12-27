@@ -49,7 +49,7 @@
 
   const links = [
     ['home', '/', 'index.html', 'home.svg', 'Home'],
-    ['blog', '/Blog', 'Blog.html', 'blog.svg', 'Blog'],
+    ['blog', '/Blog', 'Blog.html', 'pen.svg', 'Blog'],
     ['tools', '/Tools', 'Tools.html', 'tools.svg', 'Tools'],
     ['gallery', '/Gallery', 'Gallery.html', 'grid.svg', 'Gallery']
   ];

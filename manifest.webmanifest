@@ -19,7 +19,7 @@
       "name": "Blog",
       "url": "/Blog",
       "description": "Stories, guides, thoughts, and poems.",
-      "icons": [{ "src": "/images/icons/blog.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [{ "src": "/images/icons/pen.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
     {
       "name": "Dashboard",

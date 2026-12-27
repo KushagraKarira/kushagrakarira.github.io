@@ -21,7 +21,7 @@ Then open `http://localhost:8000`. Note that GitHub Pages serves clean extension
   - `/PDF` — Local PDF toolkit.
   - `/Phinance/` — Balance sheet lookup, stock prices, Frankfurter FX matrix, compressed Indian companies dataset viewer (`data.csv.gz` inflated client-side via `DecompressionStream`), and UPI QR generator.
   - `/ChatLinker/` — WhatsApp click-to-chat sender without saving contacts.
-- **Content**: `/Blog` (stories, thoughts, guides, and poems — `/Poems` redirects to `/Blog#poems`), `/Gallery`, `/about`, `/ragnarok`.
+- **Content**: `/Blog` (stories, thoughts, guides, and poems), `/Gallery`, `/about`, `/ragnarok`.
 
 ## Automation
 
