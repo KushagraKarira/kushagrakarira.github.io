@@ -42,15 +42,15 @@
   if (!placeholder) return;
 
   const active =
-    [['poems', /(?:^|\/)poems(?:\/|\.html|$)/i],
-     ['blog', /(?:^|\/)blog(?:\/|\.html|$)/i],
+    [['blog', /(?:^|\/)(?:blog|poems)(?:\/|\.html|$)/i],
+     ['tools', /(?:^|\/)(?:tools|phinance|chatlinker|md|pdf|home)(?:\/|\.html|$)/i],
      ['gallery', /(?:^|\/)gallery(?:\/|\.html|$)/i]]
       .find(([, re]) => re.test(pathname))?.[0] || 'home';
 
   const links = [
     ['home', '/', 'index.html', 'home.svg', 'Home'],
-    ['poems', '/Poems', 'Poems.html', 'pen.svg', 'Poems'],
     ['blog', '/Blog', 'Blog.html', 'blog.svg', 'Blog'],
+    ['tools', '/Tools', 'Tools.html', 'tools.svg', 'Tools'],
     ['gallery', '/Gallery', 'Gallery.html', 'grid.svg', 'Gallery']
   ];
 

@@ -10,28 +10,28 @@
   "categories": ["design", "developer", "personal", "blog", "portfolio", "utilities"],
   "shortcuts": [
     {
+      "name": "Tools",
+      "url": "/Tools",
+      "description": "MD2PDF, PDF Studio, ChatLinker, Dashboard, and Phinance utilities.",
+      "icons": [{ "src": "/images/icons/tools.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Blog",
+      "url": "/Blog",
+      "description": "Stories, guides, thoughts, and poems.",
+      "icons": [{ "src": "/images/icons/blog.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
       "name": "Dashboard",
       "url": "/home",
       "description": "Clock, weather, world clocks, FX calculator, and scratchpad.",
       "icons": [{ "src": "/images/icons/home.svg", "sizes": "any", "type": "image/svg+xml" }]
     },
     {
-      "name": "Phinance",
-      "url": "/Phinance/",
-      "description": "Balance sheets, FX rates, stocks, new companies, and UPI QR.",
+      "name": "Gallery",
+      "url": "/Gallery",
+      "description": "A showcase of graphic design work.",
       "icons": [{ "src": "/images/icons/grid.svg", "sizes": "any", "type": "image/svg+xml" }]
-    },
-    {
-      "name": "ChatLinker",
-      "url": "/ChatLinker/",
-      "description": "Send WhatsApp messages without saving contacts.",
-      "icons": [{ "src": "/images/icons/mail.svg", "sizes": "any", "type": "image/svg+xml" }]
-    },
-    {
-      "name": "Blog",
-      "url": "/Blog",
-      "description": "Stories, guides, and thoughts.",
-      "icons": [{ "src": "/images/icons/blog.svg", "sizes": "any", "type": "image/svg+xml" }]
     }
   ],
   "icons": [

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'site-cache-v13';
+const CACHE_NAME = 'site-cache-v1';
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 
@@ -6,6 +6,7 @@ const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/home',
+  '/Tools',
   '/MD',
   '/PDF',
   '/Phinance/',
@@ -17,7 +18,6 @@ const PRECACHE_URLS = [
   '/ChatLinker/',
   '/about',
   '/Blog',
-  '/Poems',
   '/Gallery',
   '/ragnarok',
   '/style.css',
@@ -28,8 +28,8 @@ const PRECACHE_URLS = [
   '/apple-touch-icon.png',
   '/manifest.webmanifest',
   '/images/icons/home.svg',
-  '/images/icons/pen.svg',
   '/images/icons/blog.svg',
+  '/images/icons/tools.svg',
   '/images/icons/grid.svg',
   '/images/icons/mail.svg',
   '/images/icons/github.svg',
