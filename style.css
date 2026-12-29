@@ -40,7 +40,7 @@ body{width:var(--content-width);margin:0 auto;padding-bottom:calc(96px + env(saf
 code,pre,kbd,samp{font-family:inherit}
 body.dashboard{padding-inline:12px}
 a{color:var(--link);-webkit-tap-highlight-color:transparent}
-h1,h2{text-align:center;text-wrap:balance;letter-spacing:-0.02em}
+h1{text-align:center;text-wrap:balance;letter-spacing:-0.02em}
 h1{font-weight:700}
 p,li{text-wrap:pretty}
 
