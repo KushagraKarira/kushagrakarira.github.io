@@ -254,7 +254,8 @@ function renderQuote(q,hasIndiaSheet=false){
   if(hasIndiaSheet||isInr(curr)){
     const bsLink=document.createElement('a');
     bsLink.className='button quote-btn suggested';
-    bsLink.href=`balance-sheet?symbol=${encodeURIComponent(q.symbol)}`;
+    const bsBase=location.protocol==='file:'?'balance-sheet.html':'/Tools/balance-sheet';
+    bsLink.href=`${bsBase}?symbol=${encodeURIComponent(q.symbol)}&from=stoks`;
     bsLink.textContent='Balance sheet →';
     actions.appendChild(bsLink);
   }

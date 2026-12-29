@@ -27,7 +27,7 @@
 <body>
 <nav class="header" data-site-header></nav>
 <header class="hbar">
-  <a class="button" href="/Tools" aria-label="Back to Tools">←</a>
+  <a id="backLink" class="button" href="/Tools" aria-label="Back to Tools">←</a>
   <strong>Balance Sheet</strong>
   <span class="hbar-spacer"></span>
 </header>
@@ -149,14 +149,21 @@ $('bsForm').onsubmit=e=>{
 };
 
 // Preload autocomplete list and support ?symbol=... deep links from Stock Prices.
+const params=new URLSearchParams(location.search);
+if(params.get('from')==='stoks'){
+  const back=$('backLink');
+  if(back){
+    back.href=location.protocol==='file:'?'stoks.html':'/Tools/stoks';
+    back.setAttribute('aria-label','Back to Stock Prices');
+  }
+}
+const initial=params.get('symbol');
 ensureIndiaData().then(()=>{
-  const initial=new URLSearchParams(location.search).get('symbol');
   if(initial){
     $('sym').value=initial;
     lookup(initial);
   }
 }).catch(()=>{
-  const initial=new URLSearchParams(location.search).get('symbol');
   if(initial){
     $('sym').value=initial;
     lookup(initial);
