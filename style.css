@@ -37,6 +37,7 @@
 html{scroll-padding-top:64px;scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 /* Bottom padding reserves clearance for unified floating nav + mobile safe area */
 body{width:var(--content-width);margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,sans-serif;line-height:1.5;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+code,pre,kbd,samp{font-family:inherit}
 body.dashboard{padding-inline:12px}
 a{color:var(--link);-webkit-tap-highlight-color:transparent}
 h1,h2{text-align:center;text-wrap:balance;letter-spacing:-0.02em}
@@ -75,7 +76,7 @@ a.button img,button img,nav.header img{width:15px;height:15px;vertical-align:mid
 
 /* === Shared Tool-Suite Utilities (/Tools/*) === */
 .sr-only{position:fixed;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.mono{font-family:inherit;font-variant-numeric:tabular-nums}
 .dim{opacity:.7;font-size:.85em}
 .positive{color:var(--positive)}
 .negative,.destructive{color:var(--destructive)}

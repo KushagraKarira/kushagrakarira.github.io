@@ -1,4 +1,4 @@
-const CACHE_NAME = 'site-cache-v7';
+const CACHE_NAME = 'site-cache-v8';
 const STATIC_EXTENSIONS = /\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 
@@ -21,6 +21,8 @@ const PRECACHE_URLS = [
   '/style.css',
   '/header.js',
   '/images/favicon.svg',
+  '/images/icon.svg',
+  '/images/icon-192.png',
   '/images/icon.png',
   '/images/apple-touch-icon.png',
   '/manifest.webmanifest',

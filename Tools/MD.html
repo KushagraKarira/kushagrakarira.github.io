@@ -58,7 +58,7 @@
   .workspace.split{grid-template-columns:1fr 1fr;align-items:stretch}
   .workspace.split textarea#editor,.workspace.split #preview{height:72vh;overflow-y:auto;resize:none}
 }
-textarea#editor{min-height:320px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;line-height:1.55;resize:vertical;border-radius:16px;margin:0;tab-size:2;box-sizing:border-box}
+textarea#editor{min-height:320px;font-family:inherit;font-variant-numeric:tabular-nums;font-size:.88em;line-height:1.55;resize:vertical;border-radius:16px;margin:0;tab-size:2;box-sizing:border-box}
 #preview{background:#fff;color:#111;padding:22px;border-radius:16px;line-height:1.6;overflow-wrap:break-word;min-height:320px;box-sizing:border-box}
 .doc-head{border-bottom:1px solid #e5e7eb;padding-bottom:12px;margin-bottom:18px}
 .doc-head h1{margin:0 0 4px;font-size:1.75em;line-height:1.2}
@@ -66,13 +66,13 @@ textarea#editor{min-height:320px;font-family:ui-monospace,SFMono-Regular,Menlo,m
 .doc-meta{font-size:.82em;color:#6b7280}
 #preview img,.pdf-box img,#printSheet img{max-width:100%;height:auto;border-radius:6px}
 #preview pre,.pdf-box pre,#printSheet pre{background:#f4f4f4;padding:12px;border-radius:8px;white-space:pre-wrap;overflow-x:auto}
-#preview code,.pdf-box code,#printSheet code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+#preview code,.pdf-box code,#printSheet code{font-family:inherit;font-size:.9em}
 #preview blockquote,.pdf-box blockquote,#printSheet blockquote{border-left:3px solid #3584e4;margin:12px 0;padding:4px 12px;color:#444;background:#f8f9fb;border-radius:0 8px 8px 0}
 #preview table,.pdf-box table,#printSheet table{width:100%;border-collapse:collapse;margin:12px 0}
 #preview th,#preview td,.pdf-box th,.pdf-box td,#printSheet th,#printSheet td{border:1px solid #ddd;padding:6px 8px;text-align:left}
 #preview .page-break{border-top:2px dashed #bbb;margin:20px 0;position:relative;height:0}
 #preview .page-break::after{content:'Page Break';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#fff;padding:0 8px;font-size:.72em;color:#888}
-.theme-sans{font-family:'Inter',system-ui,sans-serif}
+.theme-sans{font-family:'Inter',system-ui,-apple-system,sans-serif}
 .theme-serif{font-family:Georgia,'Times New Roman',serif}
 .theme-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 .pdf-box{background:#fff!important;color:#000!important;font-size:11pt;line-height:1.55}
@@ -623,7 +623,7 @@ async function sendToPdfStudio(){
 
 function exportHtml(){
   const cfg=getEffectiveConfig();
-  const font=cfg.theme==='theme-serif'?'Georgia,serif':cfg.theme==='theme-mono'?'ui-monospace,monospace':'Inter,system-ui,sans-serif';
+  const font=cfg.theme==='theme-serif'?'Georgia,serif':cfg.theme==='theme-mono'?'ui-monospace,monospace':"'Inter',system-ui,-apple-system,sans-serif";
   const html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(getBaseFilename())}</title><style>body{max-width:740px;margin:40px auto;padding:0 20px;font-family:${font};line-height:1.6;color:#111}.doc-head{border-bottom:1px solid #e5e7eb;padding-bottom:12px;margin-bottom:18px}.doc-sub{color:#4b5563}.doc-meta{font-size:.85em;color:#6b7280}img{max-width:100%}pre{background:#f4f4f4;padding:12px;border-radius:8px;overflow-x:auto}blockquote{border-left:3px solid #3584e4;margin:12px 0;padding:4px 12px;color:#444}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}</style></head><body>${buildDocumentHtml(ed.value)}</body></html>`;
   downloadBlob(new Blob([html],{type:'text/html'}),`${getBaseFilename()}.html`);
 }

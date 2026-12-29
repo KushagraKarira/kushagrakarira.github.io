@@ -22,7 +22,7 @@ Then open `http://localhost:8000`. Note that GitHub Pages serves clean extension
   - `/Tools/home` — Second-monitor dashboard (clock, astronomy, weather/METAR, world clocks, FX calculator, scratchpad).
   - `/Tools/balance-sheet`, `/Tools/new` (`data.csv.gz` inflated client-side via `DecompressionStream`), `/Tools/stoks`, `/Tools/moni`, `/Tools/UPI`.
 - **Content**: `/Blog` (all stories, thoughts, guides, and poems live in `Blog/`), `/Gallery`, `/about`.
-- **Assets**: All images live under `images/` (`favicon.svg`, `icons/*.svg`, `gallery/*.svg`, plus `icon.png` for `og:image`/PWA/Tauri and `apple-touch-icon.png` for iOS).
+- **Assets**: All images live under `images/` (`favicon.svg`, `icon.svg`, `icons/*.svg`, `gallery/*.svg`, plus `icon.png` (1024×1024) for `og:image`/PWA/Tauri, `icon-192.png` for PWA, and `apple-touch-icon.png` (180×180) for iOS).
 
 ## Automation
 
