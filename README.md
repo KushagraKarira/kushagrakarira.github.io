@@ -19,7 +19,7 @@ Then open `http://localhost:8000`. Note that GitHub Pages serves clean extension
   - `/Tools/MD` — Client-side Markdown editor with vector PDF export.
   - `/Tools/PDF` — Local PDF toolkit.
   - `/Tools/ChatLinker` — WhatsApp click-to-chat sender without saving contacts.
-  - `/Tools/home` — Second-monitor dashboard (clock, astronomy, weather/METAR, world clocks, FX calculator, scratchpad).
+  - `/Tools/home` — Second-monitor dashboard (clock, astronomy, weather/METAR via `Tools/icao.csv` + Open-Meteo, world clocks, FX calculator, inline tasks, scratchpad).
   - `/Tools/balance-sheet`, `/Tools/new` (`data.csv.gz` inflated client-side via `DecompressionStream`), `/Tools/stoks`, `/Tools/moni`, `/Tools/UPI`.
 - **Content**: `/Blog` (all stories, thoughts, guides, and poems live in `Blog/`), `/Gallery`, `/about`.
 - **Assets**: All images live under `images/` (`favicon.svg`, `icon.svg`, `icons/*.svg`, `gallery/*.svg`, plus `icon.png` (1024×1024) for `og:image`/PWA/Tauri, `icon-192.png` for PWA, and `apple-touch-icon.png` (180×180) for iOS).

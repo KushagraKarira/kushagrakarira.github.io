@@ -1,5 +1,5 @@
-const CACHE_NAME = 'site-cache-v8';
-const STATIC_EXTENSIONS = /\.(?:css|js|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
+const CACHE_NAME = 'site-cache-v9';
+const STATIC_EXTENSIONS = /\.(?:css|js|csv|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
 
 const PRECACHE_URLS = [
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   '/Tools/moni',
   '/Tools/UPI',
   '/Tools/ChatLinker',
+  '/Tools/icao.csv',
   '/about',
   '/Blog',
   '/Gallery',
