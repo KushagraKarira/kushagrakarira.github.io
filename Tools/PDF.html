@@ -18,13 +18,10 @@
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="../vendor/pdf-lib.min.js"></script>
+<script src="../vendor/pdf.min.js"></script>
 <style>
 .toolbar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .toolbar .seg{flex:1;margin:0;min-width:210px}
@@ -197,7 +194,7 @@ dialog.viewer::backdrop{background:rgb(0 0 0/.70);-webkit-backdrop-filter:blur(1
 </dialog>
 
 <script>
-if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc=location.protocol==='file:'?'../vendor/pdf.worker.min.js':'/vendor/pdf.worker.min.js';
 const st={sources:new Map(),pages:[],meta:[],selected:new Set(),past:[],future:[],dragId:null,viewIdx:-1,lastSelIdx:-1};
 let uid=1,dragDepth=0;const nid=p=>`${p}-${++uid}`,$=id=>document.getElementById(id);
 
@@ -503,29 +500,6 @@ async function handleFiles(files){
   if(failed||skipped)$('statusBar').textContent=`${st.pages.length} page${st.pages.length===1?'':'s'} (${failed} failed, ${skipped} unsupported)`;
 }
 
-function receiveMdHandoff(){
-  if(new URLSearchParams(location.search).get('from')!=='md')return;
-  const req=indexedDB.open('kushagra_studio',1);
-  req.onupgradeneeded=()=>req.result.createObjectStore('handoff');
-  req.onsuccess=()=>{
-    const db=req.result,tx=db.transaction('handoff','readwrite'),store=tx.objectStore('handoff');
-    const get=store.get('md_pdf');
-    get.onsuccess=()=>{
-      const item=get.result;
-      if(item?.blob){
-        store.delete('md_pdf');
-        const fname=item.name||'markdown.pdf';
-        if(item.meta?.title&&!$('metaTitle').value)$('metaTitle').value=item.meta.title;
-        if(item.meta?.author&&!$('metaAuthor').value)$('metaAuthor').value=item.meta.author;
-        $('exportName').value=fname.replace(/\.pdf$/i,'');
-        handleFiles([new File([item.blob],fname,{type:'application/pdf'})]);
-        history.replaceState({},'',location.pathname);
-      }
-      db.close();
-    };
-  };
-}
-
 function movePage(from,to){
   if(to<0||to>=st.pages.length||from===to)return;
   pushHistory();
@@ -823,8 +797,6 @@ window.addEventListener('DOMContentLoaded',()=>{
       e.preventDefault();redo();
     }
   });
-
-  receiveMdHandoff();
 });
 </script>
 </body>

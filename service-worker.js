@@ -1,6 +1,5 @@
-const CACHE_NAME = 'site-cache-v9';
-const STATIC_EXTENSIONS = /\.(?:css|js|csv|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
-const TRUSTED_CDNS = new Set(['cdn.jsdelivr.net', 'cdnjs.cloudflare.com']);
+const CACHE_NAME = 'site-cache-v12';
+const STATIC_EXTENSIONS = /\.(?:css|js|csv|json|svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$/i;
 
 const PRECACHE_URLS = [
   '/',
@@ -16,6 +15,8 @@ const PRECACHE_URLS = [
   '/Tools/UPI',
   '/Tools/ChatLinker',
   '/Tools/icao.csv',
+  '/Tools/fx-rates.json',
+  '/Tools/metar.json',
   '/about',
   '/Blog',
   '/Gallery',
@@ -36,17 +37,15 @@ const PRECACHE_URLS = [
   '/images/icons/mastodon.svg',
   '/images/icons/calendar.svg',
   '/images/icons/monero.svg',
-  '/images/icons/lock.svg'
-];
-
-const CDN_PRECACHE_URLS = [
-  'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
-  'https://cdn.jsdelivr.net/npm/easyqrcodejs@4.4.0/dist/easy.qrcode.min.js'
+  '/images/icons/lock.svg',
+  '/vendor/fonts/inter-latin.woff2',
+  '/vendor/fonts/inter-latin-ext.woff2',
+  '/vendor/pdf-lib.min.js',
+  '/vendor/pdf.min.js',
+  '/vendor/pdf.worker.min.js',
+  '/vendor/marked.min.js',
+  '/vendor/purify.min.js',
+  '/vendor/qrcode.min.js'
 ];
 
 // Cache entries in CacheStorage have no expiry TTL, so once saved they persist
@@ -82,11 +81,10 @@ async function networkFirst(request, { cacheKey = request, fetchInit = null, fal
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => Promise.allSettled([
+      .then(cache => Promise.allSettled(
         // Bypass 1-year HTTP cache headers so newly installed SW always caches fresh files.
-        ...PRECACHE_URLS.map(url => cache.add(new Request(url, { cache: 'no-cache' }))),
-        ...CDN_PRECACHE_URLS.map(url => cache.add(new Request(url, { mode: 'cors' })))
-      ]))
+        PRECACHE_URLS.map(url => cache.add(new Request(url, { cache: 'no-cache' })))
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -105,9 +103,10 @@ self.addEventListener('fetch', event => {
   if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') return;
 
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Cache-first for immutable, version-pinned CDN libraries used by /Tools/MD, /Tools/PDF, and /Tools/UPI
-  if (TRUSTED_CDNS.has(url.hostname)) {
+  // Cache-first for version-pinned self-hosted libraries in /vendor/
+  if (url.pathname.startsWith('/vendor/')) {
     event.respondWith(
       caches.match(request).then(cached => {
         if (cached) return cached;
@@ -122,8 +121,6 @@ self.addEventListener('fetch', event => {
     );
     return;
   }
-
-  if (url.origin !== self.location.origin) return;
 
   const isHtml = request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
   const isStaticAsset = STATIC_EXTENSIONS.test(url.pathname);

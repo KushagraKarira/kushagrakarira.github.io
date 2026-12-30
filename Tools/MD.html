@@ -18,14 +18,10 @@
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js" integrity="sha384-QsSpx6a0USazT7nK7w8qXDgpSAPhFsb2XtpoLFQ5+X2yFN6hvCKnwEzN8M5FWaJb" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous"></script>
+<script src="../vendor/marked.min.js"></script>
+<script src="../vendor/purify.min.js"></script>
 <style>
 .fmtbar{position:sticky;top:62px;z-index:15;display:flex;align-items:center;gap:3px;overflow-x:auto;padding:4px 6px;margin-bottom:6px;border-radius:10px;background:var(--hbar-bg);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);scrollbar-width:none}
 .fmtbar::-webkit-scrollbar{display:none}
@@ -64,21 +60,19 @@ textarea#editor{min-height:320px;font-family:inherit;font-variant-numeric:tabula
 .doc-head h1{margin:0 0 4px;font-size:1.75em;line-height:1.2}
 .doc-sub{font-size:1.02em;color:#4b5563;margin:0 0 6px}
 .doc-meta{font-size:.82em;color:#6b7280}
-#preview img,.pdf-box img,#printSheet img{max-width:100%;height:auto;border-radius:6px}
-#preview pre,.pdf-box pre,#printSheet pre{background:#f4f4f4;padding:12px;border-radius:8px;white-space:pre-wrap;overflow-x:auto}
-#preview code,.pdf-box code,#printSheet code{font-family:inherit;font-size:.9em}
-#preview blockquote,.pdf-box blockquote,#printSheet blockquote{border-left:3px solid #3584e4;margin:12px 0;padding:4px 12px;color:#444;background:#f8f9fb;border-radius:0 8px 8px 0}
-#preview table,.pdf-box table,#printSheet table{width:100%;border-collapse:collapse;margin:12px 0}
-#preview th,#preview td,.pdf-box th,.pdf-box td,#printSheet th,#printSheet td{border:1px solid #ddd;padding:6px 8px;text-align:left}
+#preview img,#printSheet img{max-width:100%;height:auto;border-radius:6px}
+#preview pre,#printSheet pre{background:#f4f4f4;padding:12px;border-radius:8px;white-space:pre-wrap;overflow-x:auto}
+#preview code,#printSheet code{font-family:inherit;font-size:.9em}
+#preview blockquote,#printSheet blockquote{border-left:3px solid #3584e4;margin:12px 0;padding:4px 12px;color:#444;background:#f8f9fb;border-radius:0 8px 8px 0}
+#preview table,#printSheet table{width:100%;border-collapse:collapse;margin:12px 0}
+#preview th,#preview td,#printSheet th,#printSheet td{border:1px solid #ddd;padding:6px 8px;text-align:left}
 #preview .page-break{border-top:2px dashed #bbb;margin:20px 0;position:relative;height:0}
 #preview .page-break::after{content:'Page Break';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#fff;padding:0 8px;font-size:.72em;color:#888}
 .theme-sans{font-family:'Inter',system-ui,-apple-system,sans-serif}
 .theme-serif{font-family:Georgia,'Times New Roman',serif}
 .theme-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
-.pdf-box{background:#fff!important;color:#000!important;font-size:11pt;line-height:1.55}
-.pdf-box pre,.pdf-box blockquote,.pdf-box h1,.pdf-box h2,.pdf-box table,.pdf-box li,
 #printSheet pre,#printSheet blockquote,#printSheet h1,#printSheet h2,#printSheet table,#printSheet li{break-inside:avoid}
-.pdf-box .page-break,#printSheet .page-break{page-break-before:always;break-before:page;border:none;height:0;margin:0}
+#printSheet .page-break{page-break-before:always;break-before:page;border:none;height:0;margin:0}
 #printSheet{display:none}
 @media print{
   body{padding:0!important;margin:0!important;background:#fff!important}
@@ -98,7 +92,6 @@ textarea#editor{min-height:320px;font-family:inherit;font-variant-numeric:tabula
   </div>
   <div class="hacts">
     <button type="button" id="btnVector" class="suggested" title="Crisp selectable Vector PDF via print dialog">Vector PDF</button>
-    <button type="button" id="btnSendPdfStudio" title="Send to PDF Studio to merge, split, watermark, or add page numbers">PDF Studio ↗</button>
   </div>
 </header>
 
@@ -221,8 +214,7 @@ textarea#editor{min-height:320px;font-family:inherit;font-variant-numeric:tabula
 <script>
 const $=id=>document.getElementById(id);
 const ed=$('editor'),pre=$('preview'),wc=$('wcMeta'),vecBtn=$('btnVector');
-const PDF_STUDIO_URL='https://kushagrakarira.com/Tools/PDF';
-const SAMPLE=`---\ntitle: Markdown Note\nauthor: Kushagra Karira\ndate: ${new Date().toISOString().slice(0,10)}\ntheme: sans\n---\n\nWrite **bold**, *italic*, \`code\`, lists, or tables.\n\n- Crisp **Vector PDF** & seamless **PDF Studio** handoff\n- **Synced scroll** in split view\n- **YAML frontmatter**, multi-drafts, and find/replace\n\n> "Simplicity is prerequisite for reliability."`;
+const SAMPLE=`---\ntitle: Markdown Note\nauthor: Kushagra Karira\ndate: ${new Date().toISOString().slice(0,10)}\ntheme: sans\n---\n\nWrite **bold**, *italic*, \`code\`, lists, or tables.\n\n- Crisp **Vector PDF** export via print dialog\n- **Synced scroll** in split view\n- **YAML frontmatter**, multi-drafts, and find/replace\n\n> "Simplicity is prerequisite for reliability."`;
 
 const st={drafts:[],activeId:'',findCase:false,matches:[],matchIdx:-1,yaml:{}};
 if(window.marked)marked.setOptions({breaks:true,gfm:true});
@@ -567,60 +559,6 @@ function exportVectorPdf(){
   setTimeout(restore,1500);
 }
 
-async function generatePdfBlob(){
-  const cfg=getEffectiveConfig();
-  const widths={a4:[210,297],letter:[216,279],legal:[216,356]};
-  const[pw,ph]=widths[cfg.format]||widths.a4;
-  const contentW=(cfg.orientation==='landscape'?ph:pw)-cfg.margin*2;
-  const box=Object.assign(document.createElement('div'),{
-    className:`pdf-box ${cfg.theme}`,
-    innerHTML:buildDocumentHtml(ed.value)
-  });
-  box.style.width=`${contentW}mm`;
-  return html2pdf().set({
-    margin:[cfg.margin,cfg.margin,cfg.margin,cfg.margin],
-    filename:`${getBaseFilename()}.pdf`,
-    image:{type:'jpeg',quality:.96},
-    html2canvas:{scale:2,useCORS:true},
-    jsPDF:{unit:'mm',format:cfg.format,orientation:cfg.orientation},
-    pagebreak:{mode:['css','legacy'],avoid:['pre','blockquote','h1','h2','table','li']}
-  }).from(box).outputPdf('blob');
-}
-
-function saveHandoffPayload(payload){
-  return new Promise((res,rej)=>{
-    const req=indexedDB.open('kushagra_studio',1);
-    req.onupgradeneeded=()=>req.result.createObjectStore('handoff');
-    req.onerror=()=>rej(req.error);
-    req.onsuccess=()=>{
-      const db=req.result,tx=db.transaction('handoff','readwrite');
-      tx.objectStore('handoff').put(payload,'md_pdf');
-      tx.oncomplete=()=>{db.close();res();};
-      tx.onerror=()=>{db.close();rej(tx.error);};
-    };
-  });
-}
-
-async function sendToPdfStudio(){
-  if(!window.html2pdf){wc.textContent='PDF library unavailable';return;}
-  const btn=$('btnSendPdfStudio');btn.disabled=true;wc.textContent='Sending to PDF Studio…';
-  try{
-    const base=getBaseFilename();
-    const blob=await generatePdfBlob();
-    await saveHandoffPayload({
-      blob,
-      name:`${base}.pdf`,
-      meta:{title:st.yaml.title||'',author:st.yaml.author||''},
-      ts:Date.now()
-    });
-    const target=location.origin==='https://kushagrakarira.com'?'/Tools/PDF?from=md':`${PDF_STUDIO_URL}?from=md`;
-    window.open(target,'_blank','noopener');
-    render();
-  }catch(err){
-    wc.textContent='Handoff failed';console.error(err);
-  }finally{btn.disabled=false;}
-}
-
 function exportHtml(){
   const cfg=getEffectiveConfig();
   const font=cfg.theme==='theme-serif'?'Georgia,serif':cfg.theme==='theme-mono'?'ui-monospace,monospace':"'Inter',system-ui,-apple-system,sans-serif";
@@ -667,7 +605,6 @@ window.addEventListener('DOMContentLoaded',()=>{
     try{await navigator.clipboard.writeText(buildDocumentHtml(ed.value));wc.textContent='Copied HTML';setTimeout(render,1600);}
     catch{wc.textContent='Copy failed';}
   };
-  $('btnSendPdfStudio').onclick=sendToPdfStudio;
   $('btnClear').onclick=()=>{if(!ed.value||confirm('Clear current draft?')){ed.value='';render();}};
   vecBtn.onclick=exportVectorPdf;
   $('optTheme').onchange=render;

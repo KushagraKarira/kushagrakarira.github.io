@@ -18,9 +18,6 @@
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 <style>
@@ -47,7 +44,7 @@
 <div id="grid" class="grid"></div>
 
 <script>
-const URL_API='https://api.frankfurter.dev/v1/latest?from=USD';
+const FX_JSON=location.protocol==='file:'?'fx-rates.json':'/Tools/fx-rates.json';
 const CURRENCIES=[
   ['USD','United States'],['EUR','European Union'],['GBP','United Kingdom'],['JPY','Japan'],
   ['CAD','Canada'],['AUD','Australia'],['CHF','Switzerland'],['CNY','China'],
@@ -56,16 +53,18 @@ const CURRENCIES=[
   ['TRY','Turkey'],['INR','India'],['BRL','Brazil'],['MXN','Mexico'],
   ['ZAR','South Africa'],['THB','Thailand'],['IDR','Indonesia'],['PHP','Philippines']
 ];
-let rates=null,selected=[];
+let rates=null,ratesDate='',selected=[];
 const $=id=>document.getElementById(id);
 
 async function getRates(){
   if(rates)return rates;
-  const r=await fetch(URL_API);
+  const r=await fetch(FX_JSON);
   if(!r.ok)throw new Error(`HTTP ${r.status}`);
   const d=await r.json();
   if(!d?.rates)throw new Error('No rates returned');
-  rates={USD:1,...d.rates};return rates;
+  rates={USD:1,...d.rates};
+  ratesDate=d.date||'';
+  return rates;
 }
 
 async function render(){
@@ -74,7 +73,7 @@ async function render(){
     try{
       r=await getRates();
     }catch(err){
-      $('hint').textContent='Failed to load rates — check connection';
+      $('hint').textContent='Failed to load rates snapshot';
     }
   }
   document.querySelectorAll('.cell').forEach(el=>{
@@ -88,8 +87,8 @@ async function render(){
       sub.textContent=el.dataset.name;
     }
   });
-  if(selected.length<2)$('hint').textContent='Select 2+ currencies in order';
-  else if(r)$('hint').textContent=selected.join(' → ');
+  if(selected.length<2)$('hint').textContent=ratesDate?`Select 2+ currencies in order · ${ratesDate}`:'Select 2+ currencies in order';
+  else if(r)$('hint').textContent=ratesDate?`${selected.join(' → ')} · ${ratesDate}`:selected.join(' → ');
 }
 
 CURRENCIES.forEach(([code,name])=>{

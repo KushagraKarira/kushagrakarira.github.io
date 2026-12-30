@@ -41,7 +41,7 @@ def bundle(root: Path = Path("."), dist: Path = Path("dist"), dry_run: bool = Fa
             continue
         dest = dist / item.name
         if item.is_dir():
-            shutil.copytree(item, dest, ignore=_ignore)
+            shutil.copytree(item, dest, ignore=_ignore, dirs_exist_ok=True)
         else:
             shutil.copy2(item, dest)
 

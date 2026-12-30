@@ -4,28 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stock Prices — Kushagra Karira</title>
-<meta name="description" content="Live stock market movers and ticker quote lookup.">
+<meta name="description" content="Indian Nifty 50 (NSE) stock price snapshots and quote lookup.">
 <meta name="author" content="Kushagra Karira">
 <meta name="theme-color" content="#3584e4">
 <link rel="canonical" href="https://kushagrakarira.com/Tools/stoks">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kushagra Karira">
 <meta property="og:title" content="Stock Prices — Kushagra Karira">
-<meta property="og:description" content="Live stock market movers and ticker quote lookup.">
+<meta property="og:description" content="Indian Nifty 50 (NSE) stock price snapshots and quote lookup.">
 <meta property="og:url" content="https://kushagrakarira.com/Tools/stoks">
 <meta property="og:image" content="https://kushagrakarira.com/images/icon.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 <style>
 .controls{display:grid;gap:8px;margin-top:4px}
-.seg{margin-bottom:0}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
 .card{background:var(--surface-alt);border-radius:14px;padding:10px 12px;border:1px solid var(--surface-border);min-width:0;transition:background-color .15s ease,border-color .15s ease}
@@ -56,16 +52,10 @@ button.card{width:100%;text-align:left;display:block;font:inherit;color:inherit;
 
 <div class="controls">
   <form id="quoteForm" class="search-row">
-    <input id="symInput" type="text" list="inTickers" placeholder="Lookup Indian (e.g. RELIANCE, TCS) or US ticker (AAPL)" autocomplete="off" spellcheck="false">
+    <input id="symInput" type="text" list="inTickers" placeholder="Lookup Nifty 50 (e.g. RELIANCE, TCS, HDFCBANK)" autocomplete="off" spellcheck="false">
     <datalist id="inTickers"></datalist>
     <button type="submit" class="suggested">→</button>
   </form>
-  <div class="seg" role="tablist" aria-label="Market lists">
-    <button type="button" data-tab="india-nse" class="active" aria-pressed="true">India (NSE)</button>
-    <button type="button" data-tab="most-actives" aria-pressed="false">US Active</button>
-    <button type="button" data-tab="biggest-gainers" aria-pressed="false">US Gainers</button>
-    <button type="button" data-tab="biggest-losers" aria-pressed="false">US Losers</button>
-  </div>
 </div>
 
 <section id="quoteBox" class="panel" style="display:none;margin-top:8px" aria-live="polite"></section>
@@ -73,19 +63,11 @@ button.card{width:100%;text-align:left;display:block;font:inherit;color:inherit;
 <div id="stock-grid" class="grid"></div>
 
 <script>
-const API_KEY='5b38085c4451c128b9b0919a0dffab8f';
-const API_BASE='https://financialmodelingprep.com/stable';
-const INDIA_JSON='india-stocks.json';
-const LABELS={
-  'india-nse':'India (NSE) • Nifty 50',
-  'most-actives':'US Most Active',
-  'biggest-gainers':'US Gainers',
-  'biggest-losers':'US Losers'
-};
+const INDIA_JSON=location.protocol==='file:'?'india-stocks.json':'/Tools/india-stocks.json';
+const LABEL='India (NSE) • Nifty 50';
 const $=id=>document.getElementById(id);
-const cache=new Map();
 let indiaStocks=[];
-let activeTab='india-nse';
+let snapshotTime='';
 let reqId=0;
 
 const isInr=c=>String(c||'').toUpperCase()==='INR';
@@ -308,56 +290,28 @@ function renderQuote(q,hasIndiaSheet=false){
 }
 
 async function ensureIndiaLoaded(force=false){
-  if(!force&&indiaStocks.length)return cache.get('india-nse');
+  if(!force&&indiaStocks.length)return indiaStocks;
   const data=await fetchJson(INDIA_JSON,force?{cache:'no-cache'}:undefined);
   if(!Array.isArray(data?.stocks)||!data.stocks.length){
     throw new Error('No Indian stock snapshot data available.');
   }
   indiaStocks=data.stocks;
+  snapshotTime=formatDateTime(data.updatedAt)||new Date().toLocaleTimeString();
   populateIndiaDatalist(indiaStocks);
-  const entry={
-    list:data.stocks,
-    time:formatDateTime(data.updatedAt)||new Date().toLocaleTimeString(),
-    isSnapshot:true
-  };
-  cache.set('india-nse',entry);
-  return entry;
+  return indiaStocks;
 }
 
-async function loadTab(tab,force=false){
-  activeTab=tab;
+const snapshotStatus=()=>`${LABEL} • Snapshot ${snapshotTime} • Showing ${indiaStocks.length} stocks`;
+
+async function loadStocks(force=false){
   const id=++reqId;
-  document.querySelectorAll('.seg button').forEach(btn=>{
-    const active=btn.dataset.tab===tab;
-    btn.classList.toggle('active',active);
-    btn.setAttribute('aria-pressed',String(active));
-  });
-
-  if(!force&&cache.has(tab)){
-    const {list,time,isSnapshot}=cache.get(tab);
-    $('refreshBtn').disabled=false;
-    renderStocks(list,tab==='india-nse');
-    setStatus(`${LABELS[tab]} • ${isSnapshot?'Snapshot':'Updated'} ${time} • Showing ${list.length} stocks`);
-    return;
-  }
-
   $('refreshBtn').disabled=true;
-  setStatus(`Loading ${LABELS[tab].toLowerCase()}…`);
+  setStatus(`Loading ${LABEL.toLowerCase()}…`);
   try{
-    let entry;
-    if(tab==='india-nse'){
-      entry=await ensureIndiaLoaded(force);
-    }else{
-      const data=await fetchJson(`${API_BASE}/${tab}?apikey=${API_KEY}`);
-      if(!Array.isArray(data)||!data.length){
-        throw new Error('No stock data returned.');
-      }
-      entry={list:data,time:new Date().toLocaleTimeString(),isSnapshot:false};
-      cache.set(tab,entry);
-    }
+    const list=await ensureIndiaLoaded(force);
     if(id===reqId){
-      renderStocks(entry.list,tab==='india-nse');
-      setStatus(`${LABELS[tab]} • ${entry.isSnapshot?'Snapshot':'Updated'} ${entry.time} • Showing ${entry.list.length} stocks`);
+      renderStocks(list,true);
+      setStatus(snapshotStatus());
     }
   }catch(err){
     if(id===reqId){
@@ -378,37 +332,19 @@ $('quoteForm').onsubmit=async e=>{
   const sym=raw.toUpperCase();
   $('quoteBox').style.display='none';
 
-  // Check Indian Nifty 50 snapshot first (no API quota used).
   try{await ensureIndiaLoaded(false);}catch{}
   const localMatch=findIndiaStock(raw);
   if(localMatch){
     renderQuote(localMatch,true);
-    const cached=cache.get(activeTab);
-    if(cached)setStatus(`${LABELS[activeTab]} • ${cached.isSnapshot?'Snapshot':'Updated'} ${cached.time} • Showing ${cached.list.length} stocks`);
+    setStatus(snapshotStatus());
     return;
   }
 
-  setStatus(`Looking up ${sym}…`);
-  try{
-    const data=await fetchJson(`${API_BASE}/quote?symbol=${encodeURIComponent(sym)}&apikey=${API_KEY}`);
-    if(!Array.isArray(data)||!data.length){
-      throw new Error(`No quote found for "${sym}".`);
-    }
-    renderQuote(data[0],false);
-    const cached=cache.get(activeTab);
-    setStatus(cached?`${LABELS[activeTab]} • ${cached.isSnapshot?'Snapshot':'Updated'} ${cached.time} • Showing ${cached.list.length} stocks`:`Showing quote for ${sym}`);
-  }catch(err){
-    const hint=/\.(NS|BO)$/i.test(sym)?' (FMP free tier excludes NSE/BSE outside Nifty 50 snapshot.)':'';
-    setStatus((err.message||`Failed to look up ${sym}.`)+hint,true);
-  }
+  setStatus(`No Nifty 50 snapshot found for "${sym}".`,true);
 };
 
-document.querySelectorAll('.seg button').forEach(btn=>{
-  btn.onclick=()=>loadTab(btn.dataset.tab);
-});
-
-$('refreshBtn').onclick=()=>loadTab(activeTab,true);
-loadTab(activeTab);
+$('refreshBtn').onclick=()=>loadStocks(true);
+loadStocks();
 </script>
 </body>
 </html>

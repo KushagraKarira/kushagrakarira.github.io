@@ -18,9 +18,6 @@
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 <style>
@@ -262,7 +259,7 @@ input[type=range]{width:100%;padding:0;min-height:16px;accent-color:var(--accent
     <section class="card grow">
       <div class="chead">
         <span>FX → INR &amp; Calc</span>
-        <span id="fxDate" class="mono">Frankfurter</span>
+        <span id="fxDate" class="mono">Snapshot</span>
       </div>
       <div class="g4 fx-strip mono">
         <div class="mini"><div class="lbl">USD</div><div id="fxUSD" class="val">--</div></div>
@@ -341,6 +338,8 @@ input[type=range]{width:100%;padding:0;min-height:16px;accent-color:var(--accent
 <script>
 const DEFAULT_LOC={icao:'VAUD',iata:'UDR',cc:'IN',name:'Maharana Pratap Airport',city:'Udaipur, Rajasthan',lat:24.6177,lon:73.8961,elevFt:1684,tz:330,tzName:'Asia/Kolkata'};
 const ICAO_CSV=location.protocol==='file:'?'icao.csv':'/Tools/icao.csv';
+const FX_JSON=location.protocol==='file:'?'fx-rates.json':'/Tools/fx-rates.json';
+const METAR_JSON=location.protocol==='file:'?'metar.json':'/Tools/metar.json';
 const BACKUP_KEYS=['dash_loc','dash_todos','dash_scratch','dash_pomo_stats','dash_countdown','md2pdf_drafts','md2pdf_active_id','md2pdf_content'];
 
 let airports=[DEFAULT_LOC];
@@ -376,7 +375,20 @@ function ensureAirportsLoaded(){
 }
 
 let loc={...DEFAULT_LOC,src:'Default'},days=[],wakeLock=null;
-const st={day:0,sim:false,simMin:720,rawMetar:'',lastMetarKey:'',lastDateKey:'',fx:{},calOffset:0,wxReqId:0,aqiReqId:0};
+const st={day:0,sim:false,simMin:720,rawMetar:'',lastMetarKey:'',lastDateKey:'',fx:{},metarData:{},metarLoaded:false,calOffset:0,wxReqId:0,aqiReqId:0};
+
+function loadMetarSnapshot(){
+  if(st.metarLoaded)return;
+  st.metarLoaded=true;
+  fetch(METAR_JSON)
+    .then(r=>r.ok?r.json():null)
+    .then(d=>{
+      if(!d?.stations||typeof d.stations!=='object')return;
+      st.metarData=d.stations;
+      if(st.metarData[loc.icao]){st.lastMetarKey='';render();}
+    })
+    .catch(()=>{st.metarLoaded=false;});
+}
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
 const fmtMin=m=>{const x=((m%1440)+1440)%1440;return`${pad(Math.floor(x/60))}:${pad(x%60)}`;};
 const fmtTz=m=>`UTC${m>=0?'+':'-'}${pad(Math.floor(Math.abs(m)/60))}:${pad(Math.abs(m)%60)}`;
@@ -675,20 +687,25 @@ function fetchAqiAndFx(){
       $('o3Val').textContent=c.ozone!=null?Number(c.ozone).toFixed(0):'--';
     }).catch(()=>{});
 
-  fetch('https://api.frankfurter.dev/v1/latest?from=INR&to=USD,EUR,GBP,JPY')
+  fetch(FX_JSON)
     .then(r=>r.ok?r.json():null).then(d=>{
-      if(!d?.rates)return;
-      st.fx=d.rates;
-      if(d.rates.USD)$('fxUSD').textContent=`₹${(1/d.rates.USD).toFixed(2)}`;
-      if(d.rates.EUR)$('fxEUR').textContent=`₹${(1/d.rates.EUR).toFixed(2)}`;
-      if(d.rates.GBP)$('fxGBP').textContent=`₹${(1/d.rates.GBP).toFixed(2)}`;
-      if(d.rates.JPY)$('fxJPY').textContent=`₹${(100/d.rates.JPY).toFixed(2)}`;
+      const r=d?.rates;
+      if(!r?.INR)return;
+      const inrPerUsd=r.INR;
+      const fx={USD:1/inrPerUsd};
+      ['EUR','GBP','JPY'].forEach(c=>{if(r[c])fx[c]=r[c]/inrPerUsd;});
+      st.fx=fx;
+      if(fx.USD)$('fxUSD').textContent=`₹${(1/fx.USD).toFixed(2)}`;
+      if(fx.EUR)$('fxEUR').textContent=`₹${(1/fx.EUR).toFixed(2)}`;
+      if(fx.GBP)$('fxGBP').textContent=`₹${(1/fx.GBP).toFixed(2)}`;
+      if(fx.JPY)$('fxJPY').textContent=`₹${(100/fx.JPY).toFixed(2)}`;
       if(d.date)$('fxDate').textContent=d.date;
       if($('calcInput').value)evalCalc();
     }).catch(()=>{});
 }
 
 function rebuild(){
+  loadMetarSnapshot();
   const wxId=++st.wxReqId;
   const now=localNow();
   st.lastDateKey=`${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
@@ -775,6 +792,62 @@ function wmoToMetar(code){
   return null;
 }
 
+function decodeMetarToken(tok,isTaf){
+  if(tok==='METAR')return'Official Routine Weather Report';
+  if(tok==='SPECI')return'Official Special Weather Report';
+  if(tok==='TAF')return'Official Terminal Aerodrome Forecast';
+  if(tok==='COR')return'Corrected observation';
+  if(tok==='AMD')return'Amended forecast';
+  if(tok==='AUTO')return'Automated station report';
+  if(tok==='NIL')return'No report available';
+  if(tok==='NOSIG')return'No significant change expected';
+  if(tok==='TEMPO')return'Temporary fluctuations';
+  if(tok==='BECMG')return'Gradual change (becoming)';
+  if(tok==='RMK')return'Remarks section';
+  if(tok==='CAVOK')return'Ceiling & Visibility OK (≥10 km, no sig. wx)';
+  if(tok==='NSC')return'No significant cloud';
+  if(tok==='NCD')return'No cloud detected';
+  if(tok==='SKC'||tok==='CLR')return'Clear skies';
+  if(/^PROB\d{2}$/.test(tok))return`${tok.slice(4)}% probability`;
+  if(/^FM\d{6}$/.test(tok))return`From day ${tok.slice(2,4)}, ${tok.slice(4,6)}:${tok.slice(6,8)}Z`;
+  if(/^\d{4}\/\d{4}$/.test(tok))return`Valid ${tok.slice(0,2)} ${tok.slice(2,4)}Z – ${tok.slice(5,7)} ${tok.slice(7,9)}Z`;
+  if(/^[A-Z]{4}$/.test(tok)&&tok===loc.icao)return`${loc.name} (${loc.city})`;
+  if(/^\d{6}Z$/.test(tok))return`${isTaf?'Issued':'Observed'} day ${tok.slice(0,2)}, ${tok.slice(2,4)}:${tok.slice(4,6)}Z`;
+  const wM=tok.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/);
+  if(wM){
+    const dir=wM[1]==='VRB'?'Variable':`${wM[1]}°`;
+    const spd=+wM[2];
+    if(spd===0&&wM[1]==='000')return'Calm wind';
+    return`Wind ${dir} at ${spd} kt${wM[3]?`, gusting ${+wM[3]} kt`:''}`;
+  }
+  if(/^\d{3}V\d{3}$/.test(tok))return`Wind varying ${tok.slice(0,3)}°–${tok.slice(4,7)}°`;
+  if(/^\d{4}$/.test(tok)){const v=+tok;return v===9999?'Visibility ≥10 km':`Visibility ${v} m`;}
+  if(/^P?\d+(?:\/\d+)?SM$/.test(tok))return tok==='P6SM'?'Visibility >6 statute mi':`Visibility ${tok.replace('SM','')} statute mi`;
+  const cM=tok.match(/^(FEW|SCT|BKN|OVC|VV)(\d{3})(CB|TCU)?$/);
+  if(cM){
+    const map={FEW:'Few clouds',SCT:'Scattered clouds',BKN:'Broken clouds',OVC:'Overcast',VV:'Vertical visibility'};
+    const extra=cM[3]==='CB'?' (cumulonimbus)':cM[3]==='TCU'?' (towering cumulus)':'';
+    return`${map[cM[1]]} at ${(+cM[2]*100).toLocaleString('en-IN')} ft${extra}`;
+  }
+  const tdM=tok.match(/^(M?\d{2})\/(M?\d{2})$/);
+  if(tdM){
+    const pv=s=>s.startsWith('M')?`-${+s.slice(1)}`:String(+s);
+    return`Temp ${pv(tdM[1])}°C / Dewpoint ${pv(tdM[2])}°C`;
+  }
+  if(/^Q\d{4}$/.test(tok))return`Altimeter (QNH) ${+tok.slice(1)} hPa`;
+  if(/^A\d{4}$/.test(tok))return`Altimeter ${(Number(tok.slice(1))/100).toFixed(2)} inHg`;
+  const wxDict={DZ:'Drizzle',RA:'Rain',SN:'Snow',SG:'Snow grains',PL:'Ice pellets',GR:'Hail',FG:'Fog',BR:'Mist',HZ:'Haze',FU:'Smoke',DU:'Dust',SA:'Sand',TS:'Thunderstorm',SH:'Showers',BL:'Blowing',FZ:'Freezing'};
+  if(/^[+-]?(?:VC|MI|PR|BC|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|PL|GR|GS|FG|BR|HZ|FU|DU|SA|SQ|PO)+$/.test(tok)){
+    const parts=[];
+    if(tok.startsWith('+'))parts.push('Heavy');
+    else if(tok.startsWith('-'))parts.push('Light');
+    const core=tok.replace(/^[+-]/,'');
+    for(let i=0;i<core.length;i+=2){const p=wxDict[core.slice(i,i+2)];if(p)parts.push(p);}
+    if(parts.length)return parts.join(' ');
+  }
+  return`Raw ${isTaf?'TAF':'METAR'} group: ${tok}`;
+}
+
 function renderMetar(dy,totMin){
   const utcDt=new Date(Date.UTC(dy.year,dy.month,dy.dayNum,0,totMin-loc.tz));
   const uDay=utcDt.getUTCDate(),uH=utcDt.getUTCHours(),uM=utcDt.getUTCMinutes()>=30?30:0;
@@ -782,7 +855,10 @@ function renderMetar(dy,totMin){
   const t=dy.temps[h]??22,dw=dy.dews[h]??10,fl=dy.feels[h]??t,rh=dy.rh[h]??50,rn=dy.rain[h]??0,cl=dy.cloud[h]??0;
   const wd=(dy.wDir[h]??250)%360,wk=dy.wKt[h]??3,gt=dy.gust[h]??0,vs=dy.vis[h]??5000,qfe=dy.qnh[h]??1016,msl=dy.msl[h]??qfe;
   const mslRaw=dy.mslRaw?.[h]??msl,wc=dy.wCode?.[h]??0;
-  const key=`${loc.icao}|${loc.elevFt}|${st.day}|${dy.source}|${uDay}|${uH}|${uM}|${t}|${dw}|${fl}|${rh}|${rn}|${cl}|${wd}|${wk}|${gt}|${vs}|${qfe}|${msl}|${wc}`;
+  const obs=st.day===0&&!st.sim?st.metarData[loc.icao]:null;
+  const useOfficial=Boolean(obs?.rawOb);
+  const obsKey=useOfficial?`${obs.obsTime||''}|${obs.rawOb}|${obs.rawTaf||''}`:'';
+  const key=`${loc.icao}|${loc.elevFt}|${st.day}|${dy.source}|${uDay}|${uH}|${uM}|${t}|${dw}|${fl}|${rh}|${rn}|${cl}|${wd}|${wk}|${gt}|${vs}|${qfe}|${msl}|${wc}|${obsKey}`;
   if(key===st.lastMetarKey)return;
   st.lastMetarKey=key;
 
@@ -792,55 +868,81 @@ function renderMetar(dy,totMin){
   $('cgVal').textContent=gt>wk?`${cl}% G${gt}`:`${cl}%`;
   renderSparkline(dy.temps,dy.rain,h);
 
-  const fT=v=>v<0?'M'+pad(Math.abs(v)):pad(v);
-  const tafStart=new Date(Date.UTC(dy.year,dy.month,dy.dayNum,6));
-  const tafEnd=new Date(tafStart.getTime()+30*3600000);
-  const dS=pad(tafStart.getUTCDate()),nS=pad(tafEnd.getUTCDate());
-  const hLater=Math.min(23,h+6),wd2=(dy.wDir[hLater]??230)%360,wk2=dy.wKt[hLater]??5,vs2=dy.vis[hLater]??6000;
-  const stn=loc.icao==='LOCAL'?'XXXX':loc.icao;
-  const gustTok=gt>wk+3?`G${pad(gt)}`:'';
-  const wx=wmoToMetar(wc);
-  const qnhCode=`Q${String(msl).padStart(4,'0')}`;
-  const qnhHint=qfe!==msl?`QNH ${msl} hPa • QFE ${qfe} hPa`:`Altimeter (QNH) ${msl} hPa`;
+  let mToks,tToks,rawText,headerText,catText,catLvl;
+  let calcT=t,calcDw=dw,calcMsl=mslRaw,calcElevFt=Number(loc.elevFt)||0;
 
-  const h2=(h+2)%24,d2=h+2<24?dy:days[Math.min(days.length-1,st.day+1)];
-  const wc2=d2?.wCode?.[h2]??wc,rn2=d2?.rain?.[h2]??rn,wx2=wmoToMetar(wc2);
-  const tempo=Boolean((wx2&&!wx)||(!wx2&&wx)||Math.abs(rn2-rn)>=30);
+  if(useOfficial){
+    mToks=obs.rawOb.trim().split(/\s+/).map(tok=>[tok,decodeMetarToken(tok,false)]);
+    tToks=obs.rawTaf?obs.rawTaf.trim().split(/\s+/).map(tok=>[tok,decodeMetarToken(tok,true)]):[['TAF','No official TAF in snapshot']];
+    rawText=[obs.rawOb,obs.rawTaf].filter(Boolean).join('\n');
+    const obsStamp=obs.reportTime?obs.reportTime.slice(11,16)+'Z':'';
+    headerText=`${loc.icao} (${loc.iata}) • Official${obsStamp?' '+obsStamp:''}`;
+    if(typeof obs.temp==='number'&&Number.isFinite(obs.temp))calcT=obs.temp;
+    if(typeof obs.dewp==='number'&&Number.isFinite(obs.dewp))calcDw=obs.dewp;
+    if(typeof obs.altim==='number'&&Number.isFinite(obs.altim))calcMsl=obs.altim;
+    if(typeof obs.elev==='number'&&Number.isFinite(obs.elev))calcElevFt=Math.round(obs.elev*3.28084);
+    const fcCode=String(obs.fltCat||'').toUpperCase();
+    if(fcCode==='VFR'){catText='VFR';catLvl='lvl-good';}
+    else if(fcCode==='MVFR'){catText='MVFR';catLvl='lvl-mod';}
+    else if(fcCode==='IFR'||fcCode==='LIFR'){catText=fcCode;catLvl='lvl-high';}
+    else if(vs>=5000){catText='VFR';catLvl='lvl-good';}
+    else if(vs>=1600){catText='MVFR';catLvl='lvl-mod';}
+    else{catText='IFR';catLvl='lvl-high';}
+  }else{
+    const fT=v=>v<0?'M'+pad(Math.abs(v)):pad(v);
+    const tafStart=new Date(Date.UTC(dy.year,dy.month,dy.dayNum,6));
+    const tafEnd=new Date(tafStart.getTime()+30*3600000);
+    const dS=pad(tafStart.getUTCDate()),nS=pad(tafEnd.getUTCDate());
+    const hLater=Math.min(23,h+6),wd2=(dy.wDir[hLater]??230)%360,wk2=dy.wKt[hLater]??5,vs2=dy.vis[hLater]??6000;
+    const stn=loc.icao==='LOCAL'?'XXXX':loc.icao;
+    const gustTok=gt>wk+3?`G${pad(gt)}`:'';
+    const wx=wmoToMetar(wc);
+    const qnhCode=`Q${String(msl).padStart(4,'0')}`;
+    const qnhHint=qfe!==msl?`QNH ${msl} hPa • QFE ${qfe} hPa`:`Altimeter (QNH) ${msl} hPa`;
 
-  const mToks=[
-    ['METAR','Simulated Routine Weather Report'],[stn,`${loc.name} (${loc.city})`],
-    [`${pad(uDay)}${pad(uH)}${pad(uM)}Z`,`Valid ${pad(uH)}:${pad(uM)} UTC`],
-    [`${String(wd).padStart(3,'0')}${pad(wk)}${gustTok}KT`,`Wind ${wd}° at ${wk} kt${gustTok?`, gusting ${gt} kt`:''}`]
-  ];
-  if(vs>=9999&&!wx&&cl<50){mToks.push(['CAVOK','Ceiling & Visibility OK (≥10 km)']);}
-  else{
-    mToks.push([String(vs).padStart(4,'0'),`Visibility ${vs} m`]);
-    if(wx)mToks.push(wx);
-    else if(vs<=3000)mToks.push(['BR','Mist']);
-    else if(vs<=6000)mToks.push(['HZ','Haze']);
-    mToks.push([cl>=75?'OVC030':cl>=40?'BKN030':cl>=15?'SCT035':'FEW035',`Cloud cover ~${cl}%`]);
+    const h2=(h+2)%24,d2=h+2<24?dy:days[Math.min(days.length-1,st.day+1)];
+    const wc2=d2?.wCode?.[h2]??wc,rn2=d2?.rain?.[h2]??rn,wx2=wmoToMetar(wc2);
+    const tempo=Boolean((wx2&&!wx)||(!wx2&&wx)||Math.abs(rn2-rn)>=30);
+
+    mToks=[
+      ['METAR','Simulated Routine Weather Report'],[stn,`${loc.name} (${loc.city})`],
+      [`${pad(uDay)}${pad(uH)}${pad(uM)}Z`,`Valid ${pad(uH)}:${pad(uM)} UTC`],
+      [`${String(wd).padStart(3,'0')}${pad(wk)}${gustTok}KT`,`Wind ${wd}° at ${wk} kt${gustTok?`, gusting ${gt} kt`:''}`]
+    ];
+    if(vs>=9999&&!wx&&cl<50){mToks.push(['CAVOK','Ceiling & Visibility OK (≥10 km)']);}
+    else{
+      mToks.push([String(vs).padStart(4,'0'),`Visibility ${vs} m`]);
+      if(wx)mToks.push(wx);
+      else if(vs<=3000)mToks.push(['BR','Mist']);
+      else if(vs<=6000)mToks.push(['HZ','Haze']);
+      mToks.push([cl>=75?'OVC030':cl>=40?'BKN030':cl>=15?'SCT035':'FEW035',`Cloud cover ~${cl}%`]);
+    }
+    mToks.push(
+      [`${fT(t)}/${fT(dw)}`,`Temp ${t}°C / Dewpoint ${dw}°C`],
+      [qnhCode,qnhHint],
+      tempo?['TEMPO',`Temporary change expected (+2h rain ${rn2}%)`]:['NOSIG','No significant change in 2h']
+    );
+
+    tToks=[
+      ['TAF','Simulated Terminal Aerodrome Forecast'],[stn,loc.name],[`${dS}0500Z`,`Issued ${dS} 05:00Z`],
+      [`${dS}06/${nS}12`,'Valid 30 Hours'],[`${String(wd).padStart(3,'0')}${pad(wk)}KT`,`Initial wind ${wd}° at ${wk} kt`],
+      [vs>=9999&&!wx?'CAVOK':String(vs).padStart(4,'0'),vs>=9999&&!wx?'Ceiling & Visibility OK':`Initial visibility ${vs} m`],
+      ['BECMG','Becoming (+6h forecast)'],[`${String(wd2).padStart(3,'0')}${pad(wk2)}KT`,`Forecast wind ${wd2}° at ${wk2} kt`],
+      [vs2>=9999?'CAVOK':String(vs2).padStart(4,'0'),vs2>=9999?'Forecast Ceiling & Visibility OK':`Forecast visibility ${vs2} m`]
+    ];
+    rawText=mToks.map(x=>x[0]).join(' ')+'\n'+tToks.map(x=>x[0]).join(' ');
+    headerText=`${loc.icao==='LOCAL'?'LOCAL':`${loc.icao} (${loc.iata})`} • ${dy.source}`;
+    if(vs>=5000){catText='VFR';catLvl='lvl-good';}
+    else if(vs>=1600){catText='MVFR';catLvl='lvl-mod';}
+    else{catText='IFR';catLvl='lvl-high';}
   }
-  mToks.push(
-    [`${fT(t)}/${fT(dw)}`,`Temp ${t}°C / Dewpoint ${dw}°C`],
-    [qnhCode,qnhHint],
-    tempo?['TEMPO',`Temporary change expected (+2h rain ${rn2}%)`]:['NOSIG','No significant change in 2h']
-  );
-
-  const tToks=[
-    ['TAF','Simulated Terminal Aerodrome Forecast'],[stn,loc.name],[`${dS}0500Z`,`Issued ${dS} 05:00Z`],
-    [`${dS}06/${nS}12`,'Valid 30 Hours'],[`${String(wd).padStart(3,'0')}${pad(wk)}KT`,`Initial wind ${wd}° at ${wk} kt`],
-    [vs>=9999&&!wx?'CAVOK':String(vs).padStart(4,'0'),vs>=9999&&!wx?'Ceiling & Visibility OK':`Initial visibility ${vs} m`],
-    ['BECMG','Becoming (+6h forecast)'],[`${String(wd2).padStart(3,'0')}${pad(wk2)}KT`,`Forecast wind ${wd2}° at ${wk2} kt`],
-    [vs2>=9999?'CAVOK':String(vs2).padStart(4,'0'),vs2>=9999?'Forecast Ceiling & Visibility OK':`Forecast visibility ${vs2} m`]
-  ];
 
   // Derived aviation metrics (zero extra API calls)
-  const elevFt=Number(loc.elevFt)||0;
-  const pa=Math.round(elevFt+(1013.25-mslRaw)*27);
+  const pa=Math.round(calcElevFt+(1013.25-calcMsl)*27);
   const isaTemp=15-1.98*(pa/1000);
-  const isaDev=Math.round(t-isaTemp);
-  const da=Math.round(pa+118.8*(t-isaTemp));
-  const lcl=Math.max(0,Math.round((t-dw)*400/100)*100);
+  const isaDev=Math.round(calcT-isaTemp);
+  const da=Math.round(pa+118.8*(calcT-isaTemp));
+  const lcl=Math.max(0,Math.round((calcT-calcDw)*400/100)*100);
   const prevMsl=h>=3?(dy.mslRaw?.[h-3]??mslRaw):(st.day>0?(days[st.day-1]?.mslRaw?.[h+21]??mslRaw):(dy.mslRaw?.[0]??mslRaw));
   const dp=Number((mslRaw-prevMsl).toFixed(1));
   const arrow=dp>0.2?'↗ +':dp<-0.2?'↘ ':'→ ';
@@ -850,12 +952,10 @@ function renderMetar(dy,totMin){
   $('lclVal').textContent=`${lcl.toLocaleString('en-IN')}ft`;
   $('ptrendVal').textContent=`${arrow}${Math.abs(dp).toFixed(1)}`;
 
-  st.rawMetar=mToks.map(x=>x[0]).join(' ')+'\n'+tToks.map(x=>x[0]).join(' ');
-  $('metarHeader').textContent=`${loc.icao==='LOCAL'?'LOCAL':`${loc.icao} (${loc.iata})`} • ${dy.source}`;
+  st.rawMetar=rawText;
+  $('metarHeader').textContent=headerText;
   const fc=$('flightCat');
-  if(vs>=5000){fc.textContent='VFR';setBadgeLevel(fc,'lvl-good');}
-  else if(vs>=1600){fc.textContent='MVFR';setBadgeLevel(fc,'lvl-mod');}
-  else{fc.textContent='IFR';setBadgeLevel(fc,'lvl-high');}
+  fc.textContent=catText;setBadgeLevel(fc,catLvl);
   const mount=(el,arr)=>{el.innerHTML='';arr.forEach(([c,d])=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.onmouseenter=b.onfocus=b.onclick=()=>{$('tokenHint').textContent=d;};el.appendChild(b);});};
   mount($('metarTokens'),mToks);mount($('tafTokens'),tToks);
 }

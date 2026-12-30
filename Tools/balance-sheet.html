@@ -4,23 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Balance Sheet — Kushagra Karira</title>
-<meta name="description" content="Company balance sheet lookup tool.">
+<meta name="description" content="Indian Nifty 50 (NSE) company balance sheet lookup tool.">
 <meta name="author" content="Kushagra Karira">
 <meta name="theme-color" content="#3584e4">
 <link rel="canonical" href="https://kushagrakarira.com/Tools/balance-sheet">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kushagra Karira">
 <meta property="og:title" content="Balance Sheet — Kushagra Karira">
-<meta property="og:description" content="Company balance sheet lookup tool.">
+<meta property="og:description" content="Indian Nifty 50 (NSE) company balance sheet lookup tool.">
 <meta property="og:url" content="https://kushagrakarira.com/Tools/balance-sheet">
 <meta property="og:image" content="https://kushagrakarira.com/images/icon.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 </head>
@@ -33,17 +30,16 @@
 </header>
 
 <form id="bsForm" class="search-row">
-  <input id="sym" type="text" list="inTickers" placeholder="Ticker (e.g. RELIANCE, TCS, INFY, AAPL)" autocomplete="off" spellcheck="false" required>
+  <input id="sym" type="text" list="inTickers" placeholder="Ticker (e.g. RELIANCE, TCS, INFY)" autocomplete="off" spellcheck="false" required>
   <datalist id="inTickers"></datalist>
   <button type="submit" class="suggested">→</button>
 </form>
 
-<p id="status" class="dim status-msg">Nifty 50 (NSE) snapshots + US tickers supported.</p>
+<p id="status" class="dim status-msg">Nifty 50 (NSE) balance-sheet snapshots.</p>
 <div id="sheet" class="list-box" style="display:none"></div>
 
 <script>
-const KEY='5b38085c4451c128b9b0919a0dffab8f';
-const INDIA_JSON='india-balance-sheets.json';
+const INDIA_JSON=location.protocol==='file:'?'india-balance-sheets.json':'/Tools/india-balance-sheets.json';
 const SHARE_KEYS=new Set(['ordinarySharesNumber','sharesIssued']);
 const SKIP_KEYS=new Set(['link','finalLink','cik','fillingDate','acceptedDate','name','symbol','date','reportedCurrency']);
 const $=id=>document.getElementById(id);
@@ -125,22 +121,8 @@ async function lookup(raw){
     return;
   }
 
-  try{
-    const r=await fetch(`https://financialmodelingprep.com/stable/balance-sheet-statement?symbol=${encodeURIComponent(s)}&limit=1&apikey=${KEY}`);
-    const text=await r.text();
-    let d=null;
-    try{d=text?JSON.parse(text):null;}catch{}
-    if(!r.ok){
-      const hint=r.status===402?' (FMP free tier covers select US tickers; Indian snapshots cover Nifty 50.)':'';
-      throw new Error(((d?.['Error Message'])||(text&&text.length<200?text.trim():`HTTP ${r.status}`))+hint);
-    }
-    const bs=Array.isArray(d)?d[0]:null;
-    if(!bs)throw new Error(d?.['Error Message']||'No statement returned for this ticker.');
-    renderStatement(bs,`${bs.symbol||s} • Period: ${bs.date||'Latest'} (${bs.reportedCurrency||'USD'})`);
-  }catch(err){
-    $('status').textContent=err.message||'Failed to load balance sheet.';
-    $('status').classList.add('destructive');
-  }
+  $('status').textContent=`No Nifty 50 snapshot found for "${s}".`;
+  $('status').classList.add('destructive');
 }
 
 $('bsForm').onsubmit=e=>{
