@@ -27,7 +27,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous"></script>
 <style>
-.fmtbar{display:flex;align-items:center;gap:3px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.fmtbar{position:sticky;top:62px;z-index:15;display:flex;align-items:center;gap:3px;overflow-x:auto;padding:4px 6px;margin-bottom:6px;border-radius:10px;background:var(--hbar-bg);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);scrollbar-width:none}
 .fmtbar::-webkit-scrollbar{display:none}
 .fmtbar button{width:auto;min-height:30px;padding:4px 9px;margin:0;border-radius:8px;font-size:.8em;white-space:nowrap;flex-shrink:0}
 .fmtbar .fmt-sep{width:1px;height:18px;background:rgba(128,128,128,.28);margin:0 4px;flex-shrink:0}
