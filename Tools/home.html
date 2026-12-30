@@ -24,53 +24,89 @@
 <link rel="stylesheet" href="../style.css">
 <script src="../header.js" defer></script>
 <style>
-.hbar{flex-wrap:wrap;gap:8px}
-.hbar a,.hbar button,.pill{min-height:32px;padding:5px 11px;font-size:.85em}
-.hgrp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hbar{flex-wrap:wrap;gap:6px;padding:7px 0}
+@media(min-width:1024px){.hbar{flex-wrap:nowrap}}
+.hbar a,.hbar button,.pill{min-height:28px;padding:3px 9px;font-size:.8em;border-radius:8px;white-space:nowrap}
+.hgrp{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+@media(max-width:640px){.hgrp{flex-wrap:wrap}}
 .on{background:var(--accent-soft)!important;font-weight:600}
-.bento{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
-@media(min-width:860px){.bento{grid-template-columns:1fr 1fr}}
-@media(min-width:1180px){.bento{grid-template-columns:1.05fr 1.2fr .95fr}}
-.col{display:flex;flex-direction:column;gap:10px;min-width:0}
-.card{background:var(--surface-alt);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.chead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78em;text-transform:uppercase;letter-spacing:.04em;opacity:.75;font-weight:600}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.clock{font-size:2.65em;font-weight:700;letter-spacing:-1.2px;line-height:1.05}
-.seg{margin-bottom:0;border-radius:10px}
-.seg button{min-height:32px;font-size:.82em;padding:4px 6px}
-.search-bar{display:flex;gap:4px;align-items:center}
-.search-bar input{flex:1;margin:0;min-height:32px;padding:5px 10px;border-radius:10px;font-size:.84em}
-.search-bar button{width:auto;margin:0;min-height:32px;padding:5px 11px;border-radius:10px;font-size:.84em}
-.daybar{height:6px;background:var(--seg-bg);border-radius:999px;overflow:hidden}
+.bento{display:grid;grid-template-columns:1fr;gap:7px;align-items:start}
+@media(min-width:760px){.bento{grid-template-columns:1fr 1fr;align-items:stretch}}
+@media(min-width:1280px){.bento{grid-template-columns:1.02fr 1.32fr 1.06fr .96fr}}
+.col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.card{background:var(--surface-alt);border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card.grow{flex:1}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.71em;text-transform:uppercase;letter-spacing:.045em;opacity:.75;font-weight:600;white-space:nowrap}
+.chead>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chead .hgrp{flex-wrap:nowrap;flex-shrink:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.nowrap{flex-wrap:nowrap}
+.clock{font-size:2.2em;font-weight:700;letter-spacing:-1px;line-height:1.02}
+.seg{margin-bottom:0;border-radius:8px}
+.seg button{min-height:27px;font-size:.77em;padding:2px 5px}
+.search-bar{display:flex;gap:3px;align-items:center;min-width:160px}
+.search-bar input{flex:1;margin:0;min-height:28px;padding:3px 9px;border-radius:8px;font-size:.8em}
+.search-bar button{width:auto;margin:0;min-height:28px;padding:3px 9px;border-radius:8px;font-size:.8em}
+.daybar{height:5px;background:var(--seg-bg);border-radius:999px;overflow:hidden}
 .daybar-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
-.spark{width:100%;height:60px;display:block;overflow:visible}
-.toks{display:flex;flex-wrap:wrap;gap:4px}
-.toks button{width:auto;min-height:0;padding:3px 7px;border-radius:7px;font-size:.8em;font-weight:600;margin:0}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mini{background:var(--surface);border-radius:10px;padding:8px 10px}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.spark{width:100%;height:74px;display:block;overflow:visible}
+.toks{display:flex;flex-wrap:wrap;gap:3px}
+.toks button{width:auto;min-height:0;padding:2px 6px;border-radius:6px;font-size:.74em;font-weight:600;margin:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.mini{background:var(--surface);border-radius:8px;padding:5px 7px;min-width:0}
+.mini .lbl{font-size:.66em;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .val{font-size:.84em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .sub{font-size:.64em;opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.air-strip{display:flex;justify-content:space-between;gap:6px;background:var(--surface);border-radius:8px;padding:4px 8px;font-size:.73em}
+.air-strip strong{font-weight:700}
+.fx-strip .mini{padding:5px 5px}
+.fx-strip .val{font-size:.74em}
+@media(max-width:460px){.g4 .mini{padding:4px 5px}.g4 .val{font-size:.76em}}
+.badge{padding:1px 6px;font-size:.94em;letter-spacing:0;text-transform:none}
+.badge.lvl-good{color:var(--positive);background:rgb(38 162 105/.14)}
+.badge.lvl-mod{color:#a36e00;background:rgb(200 136 0/.16)}
+.badge.lvl-high{color:var(--destructive);background:rgb(224 27 36/.14)}
+@media(prefers-color-scheme:dark){
+  .badge.lvl-mod{color:#f6d32d;background:rgb(246 211 45/.14)}
+}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .dot.open{background:#2ec27e}
 .dot.off{background:#9a9996;opacity:.6}
 .dot.warn{background:#e5a50a}
-.calc-bar{display:flex;gap:6px;align-items:center;background:var(--surface);border-radius:10px;padding:4px 8px}
-.calc-bar input{flex:1;border:none;background:transparent;margin:0;padding:4px 2px;min-height:28px;font-size:.84em}
-.calc-res{width:auto;min-height:26px;padding:2px 8px;border-radius:7px;font-size:.82em;font-weight:700;margin:0;white-space:nowrap;background:var(--accent-soft)}
-.cal-nav{display:flex;align-items:center;gap:4px}
-.cal-nav button,.cbtn{width:auto;min-height:0;padding:2px 7px;margin:0;border-radius:6px;font-size:.9em;line-height:1.2}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:.78em}
-.cal-dow{opacity:.55;font-weight:600;padding:2px 0}
-.cal-day{padding:4px 0;border-radius:7px}
+.calc-bar{display:flex;gap:5px;align-items:center;background:var(--surface);border-radius:8px;padding:3px 7px}
+.calc-bar input[type=text]{flex:1;border:none;background:transparent!important;margin:0;padding:3px 2px;min-height:24px;font-size:.8em}
+.calc-res{width:auto;min-height:24px;padding:1px 7px;border-radius:6px;font-size:.78em;font-weight:700;margin:0;white-space:nowrap;background:var(--accent-soft)}
+.cal-nav{display:flex;align-items:center;gap:3px}
+.cal-nav button,.cbtn{width:auto;min-height:0;padding:2px 6px;margin:0;border-radius:6px;font-size:.92em;line-height:1.2;text-transform:none;letter-spacing:0}
+.cal-grid{display:grid;grid-template-columns:24px repeat(7,1fr);gap:1px;text-align:center;font-size:.74em;align-items:center}
+.cal-dow{opacity:.52;font-weight:600;padding:1px 0;font-size:.88em}
+.cal-wk{opacity:.42;font-size:.8em;text-align:right;padding-right:4px}
+.cal-day{padding:2px 0;border-radius:5px}
 .cal-day.today{background:var(--accent);color:var(--on-accent);font-weight:700}
-.cal-day.other{opacity:.28}
-.todo-list{display:flex;flex-direction:column;gap:5px}
-.todo-item{display:flex;align-items:center;gap:8px;background:var(--surface);padding:6px 9px;border-radius:10px;font-size:.86em}
-.todo-item input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent);flex-shrink:0}
-.todo-item input[type=text]{flex:1;border:none;background:transparent;margin:0;padding:2px 0;min-height:0;font-size:inherit;color:inherit}
-.todo-item.done input[type=text]{text-decoration:line-through;opacity:.55}
-textarea#scratch{min-height:128px;border-radius:10px;background:var(--surface);margin:0;padding:9px 10px;font-size:.85em;line-height:1.45;resize:vertical}
-.pomo{display:flex;align-items:center;gap:5px}
-.pomo button{width:auto;min-height:26px;padding:2px 8px;border-radius:7px;font-size:.78em;margin:0}
-input[type=range]{width:100%;padding:0;min-height:20px;accent-color:var(--accent);margin:0}
+.cal-day.other{opacity:.26}
+.todo-list{display:flex;flex-direction:column;gap:3px}
+.todo-item{display:flex;align-items:center;gap:6px;background:var(--surface);padding:3px 7px;border-radius:8px;font-size:.8em}
+.todo-item input[type=checkbox]{width:14px;height:14px;margin:0;accent-color:var(--accent);flex-shrink:0}
+.todo-item input[type=text]{flex:1;border:none;background:transparent!important;margin:0;padding:1px 0;min-height:0;font-size:inherit;color:inherit;min-width:0}
+.todo-item.done input[type=text]{text-decoration:line-through;opacity:.5}
+.todo-del{width:auto;min-height:0;padding:0 4px;background:transparent;opacity:.45;font-size:1em;line-height:1;border-radius:4px}
+.todo-del:hover{opacity:1}
+.todo-add{display:flex;gap:3px}
+.todo-add input{flex:1;min-height:26px;padding:3px 8px;border-radius:8px;font-size:.79em;background:var(--surface)}
+.todo-add button{width:auto;min-height:26px;padding:2px 8px;border-radius:8px;font-size:.8em}
+textarea#scratch{flex:1;min-height:108px;border-radius:8px;background:var(--surface);margin:0;padding:7px 9px;font-size:.8em;line-height:1.42;resize:vertical}
+.pomo{display:flex;align-items:center;gap:4px}
+.pomo button{width:auto;min-height:24px;padding:2px 7px;border-radius:6px;font-size:.75em;margin:0}
+.cd-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:5px;border-top:1px solid var(--seg-bg);font-size:.76em}
+.cd-edit{display:none;gap:3px;align-items:center;padding-top:3px}
+.cd-edit.open{display:flex}
+.cd-edit input{min-height:24px;padding:2px 6px;border-radius:6px;font-size:.75em;background:var(--surface);min-width:0}
+.cd-edit button{width:auto;min-height:24px;padding:2px 7px;border-radius:6px;font-size:.74em}
+.hint-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.75em}
+.hint-row #tokenHint{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=range]{width:100%;padding:0;min-height:16px;accent-color:var(--accent);margin:0}
 </style>
 </head>
 <body class="dashboard">
@@ -78,20 +114,21 @@ input[type=range]{width:100%;padding:0;min-height:20px;accent-color:var(--accent
 <header class="hbar">
   <div class="hgrp">
     <a class="button" href="/Tools" aria-label="Back to Tools">←</a>
-    <div>
-      <div id="locTitle" style="font-weight:700;line-height:1.15">Udaipur, Rajasthan</div>
-      <div id="locMeta" class="mono dim" style="font-size:.74em">Default</div>
+    <div style="min-width:0">
+      <div id="locTitle" style="font-weight:700;line-height:1.1;font-size:.94em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Udaipur, Rajasthan</div>
+      <div id="locMeta" class="mono dim" style="font-size:.69em;white-space:nowrap">Default</div>
     </div>
   </div>
 
-  <form id="searchForm" class="search-bar" style="flex:1;max-width:300px">
-    <input id="searchInput" type="text" placeholder="City or ICAO (press /)…" aria-label="Search city or ICAO code">
+  <form id="searchForm" class="search-bar" style="flex:1;max-width:260px">
+    <input id="searchInput" type="text" placeholder="City or ICAO (/)…" aria-label="Search city or ICAO code">
     <button type="submit">Go</button>
   </form>
 
   <div class="hgrp">
-    <span id="netStatus" class="mono dim" style="font-size:.76em"><span class="dot open"></span>Online</span>
-    <button type="button" id="btnBackup" title="Export drafts, todos, scratchpad & location">Backup</button>
+    <span id="batStatus" class="mono dim" style="display:none;font-size:.72em;white-space:nowrap" title="Device Battery"></span>
+    <span id="netStatus" class="mono dim" style="font-size:.72em;white-space:nowrap"><span class="dot open"></span>Online</span>
+    <button type="button" id="btnBackup" title="Export workspace backup">Backup</button>
     <button type="button" id="btnRestore" title="Restore workspace from backup file">Restore</button>
     <button type="button" id="gpsBtn" class="suggested" title="Detect Device Location">GPS</button>
     <button type="button" id="wakeBtn" title="Keep screen awake">Wake</button>
@@ -102,39 +139,41 @@ input[type=range]{width:100%;padding:0;min-height:20px;accent-color:var(--accent
 <input id="restoreInput" class="sr-only" type="file" accept=".json,application/json">
 
 <main class="bento">
-  <!-- COLUMN 1: TIME, ASTRONOMY, MINI CALENDAR & FOCUS -->
+  <!-- COLUMN 1: TIME, ASTRONOMY & COMPACT CALENDAR -->
   <div class="col">
     <section class="card">
       <div class="chead">
         <span id="clockMode" class="mono">LIVE</span>
         <div class="hgrp">
-          <span id="calMeta" class="mono">W-- • D---</span>
+          <span id="yearMeta" class="mono">D---/---</span>
           <button type="button" id="resetLiveBtn" class="cbtn suggested" style="display:none">Live</button>
         </div>
       </div>
-      <div class="row" style="align-items:baseline">
+      <div class="row nowrap" style="align-items:baseline">
         <div id="centerTime" class="clock mono">00:00:00</div>
-        <span id="tzAbbrev" class="mono dim">UTC+05:30</span>
+        <span id="tzAbbrev" class="mono dim" style="font-size:.76em">UTC+05:30</span>
       </div>
-      <div id="centerDate" class="dim">Loading…</div>
+      <div id="centerDate" class="dim" style="font-size:.8em">Loading…</div>
 
       <div class="daybar" title="Daylight progress"><div id="dayProgress" class="daybar-fill" style="width:0%"></div></div>
-      <div class="row" style="font-size:.86em">
-        <span><strong>☀</strong> <span id="sunriseVal" class="mono">--:--</span></span>
-        <span id="daylenVal" class="dim mono"></span>
-        <span><strong>☾</strong> <span id="sunsetVal" class="mono">--:--</span></span>
+      <div class="row mono" style="font-size:.78em">
+        <span><strong>☀</strong> <span id="sunriseVal">--:--</span></span>
+        <span id="daylenVal" class="dim"></span>
+        <span><strong>☾</strong> <span id="sunsetVal">--:--</span></span>
       </div>
-      <div class="row dim">
-        <span>Sun Alt: <strong id="sunAltVal" class="mono">--</strong></span>
-        <span>Moon: <strong id="moonVal" class="mono">--</strong></span>
+      <div class="g2 mono">
+        <div class="mini"><div class="lbl">Solar Noon</div><div id="noonVal" class="val">--:--</div></div>
+        <div class="mini"><div class="lbl">Civil Twilight</div><div id="twilightVal" class="val">--:--–--:--</div></div>
+        <div class="mini"><div class="lbl">Sun Alt</div><div id="sunAltVal" class="val">--</div></div>
+        <div class="mini"><div class="lbl">Moon</div><div id="moonVal" class="val">--</div></div>
       </div>
 
       <input id="scrubber" type="range" min="0" max="1439" value="720" aria-label="Simulate time of day" title="Scrub time of day">
     </section>
 
-    <section class="card">
+    <section class="card grow">
       <div class="chead">
-        <button type="button" id="calTitleBtn" style="width:auto;min-height:0;padding:0;margin:0;background:transparent;font-weight:600;text-transform:uppercase;letter-spacing:.04em" title="Jump to current month">Calendar</button>
+        <button type="button" id="calTitleBtn" style="width:auto;min-height:0;padding:0;margin:0;background:transparent;font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:1em" title="Jump to current month">Calendar</button>
         <div class="cal-nav">
           <button type="button" id="calPrev" aria-label="Previous month">‹</button>
           <button type="button" id="calNext" aria-label="Next month">›</button>
@@ -142,32 +181,17 @@ input[type=range]{width:100%;padding:0;min-height:20px;accent-color:var(--accent
       </div>
       <div id="calGrid" class="cal-grid mono"></div>
     </section>
-
-    <section class="card">
-      <div class="chead">
-        <span>Focus Timer</span>
-        <span id="pomoMode" class="mono">FOCUS</span>
-      </div>
-      <div class="row">
-        <div id="pomoDisplay" class="mono" style="font-size:1.5em;font-weight:700">25:00</div>
-        <div class="pomo">
-          <button type="button" id="pomoToggle" class="suggested">Start</button>
-          <button type="button" id="pomoReset">Reset</button>
-          <button type="button" id="pomoPreset" title="Switch 25m / 5m">5m</button>
-        </div>
-      </div>
-    </section>
   </div>
 
-  <!-- COLUMN 2: WEATHER SPARKLINE, AQI/UV, METAR/TAF & FX/CALC -->
+  <!-- COLUMN 2: WEATHER, AIR QUALITY, SPARKLINE & METAR/TAF -->
   <div class="col">
-    <section class="card">
+    <section class="card grow">
       <div class="chead">
         <span id="metarHeader" class="mono">WEATHER &amp; METAR</span>
         <div class="hgrp">
           <span id="aqiBadge" class="badge mono" title="US Air Quality Index">AQI --</span>
           <span id="uvBadge" class="badge mono" title="Current UV Index">UV --</span>
-          <span id="flightCat" class="badge mono">VFR</span>
+          <span id="flightCat" class="badge mono" title="Flight category from visibility">VFR</span>
         </div>
       </div>
 
@@ -178,64 +202,120 @@ input[type=range]{width:100%;padding:0;min-height:20px;accent-color:var(--accent
         <button type="button" data-day="3" role="tab" aria-selected="false">+3d</button>
       </div>
 
+      <div class="g4 mono">
+        <div class="mini"><div class="lbl">Feels</div><div id="feelsVal" class="val">--°</div></div>
+        <div class="mini"><div class="lbl">Humidity</div><div id="rhVal" class="val">--%</div></div>
+        <div class="mini"><div class="lbl">Rain Prob</div><div id="rainVal" class="val">--%</div></div>
+        <div class="mini"><div class="lbl">Cloud/Gust</div><div id="cgVal" class="val">--</div></div>
+      </div>
+
+      <div class="air-strip mono" title="Open-Meteo current air quality">
+        <span class="dim">Air (µg/m³)</span>
+        <span>PM2.5 <strong id="pm25Val">--</strong></span>
+        <span>PM10 <strong id="pm10Val">--</strong></span>
+        <span>O₃ <strong id="o3Val">--</strong></span>
+      </div>
+
       <div class="mini">
-        <div class="row dim" style="font-size:.76em;margin-bottom:4px">
-          <span>24h Temperature</span>
+        <div class="row dim" style="font-size:.7em;margin-bottom:2px">
+          <span>24h Temp &amp; Rain %</span>
           <span id="tempRange" class="mono">--° / --°C</span>
         </div>
-        <svg id="tempSpark" class="spark" viewBox="0 0 320 60" preserveAspectRatio="none" aria-label="24 hour temperature chart"></svg>
+        <svg id="tempSpark" class="spark" viewBox="0 0 340 74" preserveAspectRatio="none" aria-label="24 hour temperature and rain probability chart"></svg>
       </div>
 
-      <div id="tokenHint" class="dim" style="font-size:.8em">Hover or tap any group to decode</div>
+      <div class="hint-row">
+        <span id="tokenHint" class="dim">Hover or tap any group to decode</span>
+        <button type="button" id="copyMetarBtn" class="cbtn" style="font-size:.94em">Copy METAR</button>
+      </div>
       <div id="metarTokens" class="toks mono"></div>
-      <div id="tafTokens" class="toks mono" style="padding-top:6px;border-top:1px solid var(--seg-bg)"></div>
-      <button type="button" id="copyMetarBtn" style="margin:2px 0 0;min-height:32px;border-radius:10px;font-size:.82em">Copy Raw METAR &amp; TAF</button>
-    </section>
-
-    <section class="card">
-      <div class="chead">
-        <span>FX Rates &amp; Quick Calc</span>
-        <span id="fxDate" class="mono">Frankfurter</span>
-      </div>
-      <div class="g2 mono">
-        <div class="mini"><div class="dim">USD / INR</div><strong id="fxUSD">--</strong></div>
-        <div class="mini"><div class="dim">EUR / INR</div><strong id="fxEUR">--</strong></div>
-        <div class="mini"><div class="dim">GBP / INR</div><strong id="fxGBP">--</strong></div>
-        <div class="mini"><div class="dim">100 JPY / INR</div><strong id="fxJPY">--</strong></div>
-      </div>
-      <div class="calc-bar">
-        <input id="calcInput" class="mono" type="text" placeholder="14500 + 18%  or  250 USD" aria-label="Quick calculator and currency converter">
-        <button type="button" id="calcRes" class="calc-res mono" title="Click to copy result">—</button>
-      </div>
+      <div id="tafTokens" class="toks mono" style="padding-top:5px;border-top:1px solid var(--seg-bg)"></div>
     </section>
   </div>
 
-  <!-- COLUMN 3: WORLD CLOCKS, TOP 3 & SCRATCHPAD -->
+  <!-- COLUMN 3: WORLD CLOCKS (3×2) & FX STRIP / CALC -->
   <div class="col">
     <section class="card">
       <div class="chead">
         <span>World Clocks</span>
         <span class="mono"><span class="dot open"></span>09–18h</span>
       </div>
-      <div class="g2">
-        <div class="mini"><div class="dim"><span id="dotWash" class="dot off"></span>Washington</div><div id="tzWash" class="mono" style="font-weight:700">--:--:--</div><div id="tzWashMeta" class="mono dim">EST</div></div>
-        <div class="mini"><div class="dim"><span id="dotLon" class="dot off"></span>London</div><div id="tzLon" class="mono" style="font-weight:700">--:--:--</div><div id="tzLonMeta" class="mono dim">GMT</div></div>
-        <div class="mini"><div class="dim"><span id="dotUtc" class="dot off"></span>UTC</div><div id="tzUtc" class="mono" style="font-weight:700">--:--:--</div><div class="mono dim">UTC+00:00</div></div>
-        <div class="mini"><div class="dim"><span id="dotDxb" class="dot off"></span>Dubai</div><div id="tzDxb" class="mono" style="font-weight:700">--:--:--</div><div class="mono dim">UTC+04:00</div></div>
-        <div class="mini"><div class="dim"><span id="dotMsk" class="dot off"></span>Moscow</div><div id="tzMsk" class="mono" style="font-weight:700">--:--:--</div><div class="mono dim">UTC+03:00</div></div>
-        <div class="mini"><div class="dim"><span id="dotPek" class="dot off"></span>Beijing</div><div id="tzPek" class="mono" style="font-weight:700">--:--:--</div><div class="mono dim">UTC+08:00</div></div>
+      <div class="g3">
+        <div class="mini"><div class="lbl"><span id="dotWash" class="dot off"></span>Wash</div><div id="tzWash" class="val mono" style="font-size:.76em">--:--:--</div><div id="tzWashMeta" class="sub mono">EST</div></div>
+        <div class="mini"><div class="lbl"><span id="dotLon" class="dot off"></span>London</div><div id="tzLon" class="val mono" style="font-size:.76em">--:--:--</div><div id="tzLonMeta" class="sub mono">GMT</div></div>
+        <div class="mini"><div class="lbl"><span id="dotUtc" class="dot off"></span>UTC</div><div id="tzUtc" class="val mono" style="font-size:.76em">--:--:--</div><div id="tzUtcMeta" class="sub mono">UTC+0</div></div>
+        <div class="mini"><div class="lbl"><span id="dotDxb" class="dot off"></span>Dubai</div><div id="tzDxb" class="val mono" style="font-size:.76em">--:--:--</div><div id="tzDxbMeta" class="sub mono">UTC+4</div></div>
+        <div class="mini"><div class="lbl"><span id="dotMsk" class="dot off"></span>Moscow</div><div id="tzMsk" class="val mono" style="font-size:.76em">--:--:--</div><div id="tzMskMeta" class="sub mono">UTC+3</div></div>
+        <div class="mini"><div class="lbl"><span id="dotPek" class="dot off"></span>Beijing</div><div id="tzPek" class="val mono" style="font-size:.76em">--:--:--</div><div id="tzPekMeta" class="sub mono">UTC+8</div></div>
+      </div>
+    </section>
+
+    <section class="card grow">
+      <div class="chead">
+        <span>FX → INR &amp; Calc</span>
+        <span id="fxDate" class="mono">Frankfurter</span>
+      </div>
+      <div class="g4 fx-strip mono">
+        <div class="mini"><div class="lbl">USD</div><div id="fxUSD" class="val">--</div></div>
+        <div class="mini"><div class="lbl">EUR</div><div id="fxEUR" class="val">--</div></div>
+        <div class="mini"><div class="lbl">GBP</div><div id="fxGBP" class="val">--</div></div>
+        <div class="mini"><div class="lbl">100¥</div><div id="fxJPY" class="val">--</div></div>
+      </div>
+      <div class="calc-bar">
+        <input id="calcInput" class="mono" type="text" placeholder="14500+18% or 250 USD" aria-label="Quick calculator and currency converter">
+        <button type="button" id="calcRes" class="calc-res mono" title="Click to copy result">—</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- COLUMN 4: FOCUS/TARGET META, INLINE TASKS & SCRATCHPAD -->
+  <div class="col">
+    <section class="card">
+      <div class="chead">
+        <span>Focus &amp; Target</span>
+        <div class="hgrp">
+          <span id="pomoDone" class="badge mono" title="Focus sessions completed today">0 done</span>
+          <span id="pomoMode" class="mono">FOCUS</span>
+        </div>
+      </div>
+      <div class="row nowrap">
+        <div id="pomoDisplay" class="mono" style="font-size:1.35em;font-weight:700">25:00</div>
+        <div class="pomo">
+          <button type="button" id="pomoToggle" class="suggested">Start</button>
+          <button type="button" id="pomoReset">Reset</button>
+          <button type="button" id="pomoPreset" title="Switch 25m / 5m">5m</button>
+        </div>
+      </div>
+      <div class="cd-row">
+        <span id="cdLabel" class="dim" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Target</span>
+        <div class="hgrp">
+          <strong id="cdVal" class="mono">Set…</strong>
+          <button type="button" id="cdToggleBtn" class="cbtn" title="Edit pinned countdown target">Edit</button>
+        </div>
+      </div>
+      <div id="cdEdit" class="cd-edit">
+        <input id="cdNameIn" type="text" placeholder="Label" style="flex:1">
+        <input id="cdDateIn" type="date" style="flex:1.15">
+        <button type="button" id="cdSaveBtn" class="suggested">Set</button>
       </div>
     </section>
 
     <section class="card">
       <div class="chead">
-        <span>Today's Top 3</span>
-        <button type="button" id="clearTodosBtn" class="cbtn">Reset</button>
+        <span>Tasks</span>
+        <div class="hgrp">
+          <span id="todoCount" class="mono">0/0</span>
+          <button type="button" id="clearDoneBtn" class="cbtn" title="Remove completed tasks">Clear done</button>
+        </div>
       </div>
       <div id="todoList" class="todo-list"></div>
+      <form id="todoAddForm" class="todo-add">
+        <input id="todoAddInput" type="text" placeholder="+ Add task…" aria-label="Add a new task">
+        <button type="submit">Add</button>
+      </form>
     </section>
 
-    <section class="card">
+    <section class="card grow">
       <div class="chead">
         <span>Scratchpad</span>
         <div class="hgrp">
@@ -266,7 +346,7 @@ const AIRPORTS=[
   {icao:'ZBAA',iata:'PEK',name:'Beijing Capital Intl',city:'Beijing, China',lat:40.0799,lon:116.6031,elevFt:116,tz:480},
   {icao:'RJTT',iata:'HND',name:'Tokyo Haneda',city:'Tokyo, Japan',lat:35.5494,lon:139.7798,elevFt:35,tz:540}
 ];
-const BACKUP_KEYS=['dash_loc','dash_todos','dash_scratch','md2pdf_drafts','md2pdf_active_id','md2pdf_content'];
+const BACKUP_KEYS=['dash_loc','dash_todos','dash_scratch','dash_pomo_stats','dash_countdown','md2pdf_drafts','md2pdf_active_id','md2pdf_content'];
 
 let loc={...AIRPORTS[0],src:'Default'},days=[],wakeLock=null;
 const st={day:0,sim:false,simMin:720,rawMetar:'',lastMetarKey:'',lastDateKey:'',fx:{},calOffset:0};
@@ -316,18 +396,27 @@ function renderCalendar(){
   const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   $('calTitleBtn').textContent=`${months[mo]} ${yr}`;
   const grid=$('calGrid');grid.innerHTML='';
-  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>{
-    const el=document.createElement('div');el.className='cal-dow';el.textContent=d;grid.appendChild(el);
-  });
-  const firstDow=view.getDay(),daysInMo=new Date(yr,mo+1,0).getDate(),prevDays=new Date(yr,mo,0).getDate();
-  for(let i=firstDow-1;i>=0;i--){
-    const el=document.createElement('div');el.className='cal-day other';el.textContent=prevDays-i;grid.appendChild(el);
-  }
-  const isCurMo=yr===now.getFullYear()&&mo===now.getMonth(),today=now.getDate();
-  for(let d=1;d<=daysInMo;d++){
+  ['W','Su','Mo','Tu','We','Th','Fr','Sa'].forEach((d,i)=>{
     const el=document.createElement('div');
-    el.className='cal-day'+(isCurMo&&d===today?' today':'');
+    el.className=i===0?'cal-wk cal-dow':'cal-dow';
     el.textContent=d;grid.appendChild(el);
+  });
+  const firstDow=view.getDay(),daysInMo=new Date(yr,mo+1,0).getDate();
+  const totalCells=Math.ceil((firstDow+daysInMo)/7)*7;
+  const isCurMo=yr===now.getFullYear()&&mo===now.getMonth(),today=now.getDate();
+  for(let i=0;i<totalCells;i++){
+    const dt=new Date(yr,mo,1-firstDow+i);
+    if(i%7===0){
+      const thu=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+4);
+      const wk=document.createElement('div');
+      wk.className='cal-wk';
+      wk.textContent=`${pad(isoWeek(thu))}`;
+      grid.appendChild(wk);
+    }
+    const el=document.createElement('div');
+    const inMo=dt.getMonth()===mo;
+    el.className='cal-day'+(inMo?'':' other')+(isCurMo&&inMo&&dt.getDate()===today?' today':'');
+    el.textContent=dt.getDate();grid.appendChild(el);
   }
 }
 
@@ -428,7 +517,7 @@ function importBackup(file){
       let count=0;
       BACKUP_KEYS.forEach(k=>{if(typeof data[k]==='string'){localStorage.setItem(k,data[k]);count++;}});
       if(!count)return;
-      loadLocation();initTodos();
+      loadLocation();initTodos();renderPomoStats();initCountdown();
       $('scratch').value=localStorage.getItem('dash_scratch')||'';
       rebuild();
     }catch{}
@@ -436,31 +525,47 @@ function importBackup(file){
   r.readAsText(file);
 }
 
+function solarHaDeg(latR,dec,zenithDeg){
+  return Math.acos(Math.max(-1,Math.min(1,Math.cos(zenithDeg*Math.PI/180)/(Math.cos(latR)*Math.cos(dec))-Math.tan(latR)*Math.tan(dec))))*180/Math.PI;
+}
+
 function computeDay(base,offset){
   const d=new Date(base.getTime());d.setDate(d.getDate()+offset);
   const wS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],wF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const mF=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/86400000),g=(2*Math.PI/365)*(doy-.5);
+  const yr=d.getFullYear();
+  const daysInYear=((yr%4===0&&yr%100!==0)||yr%400===0)?366:365;
+  const doy=Math.floor((d-new Date(yr,0,0))/86400000),g=(2*Math.PI/daysInYear)*(doy-.5);
   const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
   const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g);
   const latR=loc.lat*Math.PI/180;
-  const ha=Math.acos(Math.max(-1,Math.min(1,Math.cos(90.833*Math.PI/180)/(Math.cos(latR)*Math.cos(dec))-Math.tan(latR)*Math.tan(dec))))*180/Math.PI;
-  const noon=Math.round(720-4*loc.lon-eq+loc.tz),rise=Math.max(0,Math.min(1439,Math.round(noon-4*ha))),set=Math.max(0,Math.min(1439,Math.round(noon+4*ha))),len=Math.max(0,set-rise);
-  const age=(((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)-Date.UTC(2026,9,10,15,50))/86400000)%29.53059+29.53059)%29.53059;
+  const ha=solarHaDeg(latR,dec,90.833);
+  const haCiv=solarHaDeg(latR,dec,96);
+  const noon=Math.round(720-4*loc.lon-eq+loc.tz);
+  const rise=Math.max(0,Math.min(1439,Math.round(noon-4*ha))),set=Math.max(0,Math.min(1439,Math.round(noon+4*ha))),len=Math.max(0,set-rise);
+  const dawn=Math.max(0,Math.min(1439,Math.round(noon-4*haCiv))),dusk=Math.max(0,Math.min(1439,Math.round(noon+4*haCiv)));
+  const age=(((Date.UTC(yr,d.getMonth(),d.getDate(),12)-Date.UTC(2026,9,10,15,50))/86400000)%29.53059+29.53059)%29.53059;
   const baseT=Math.round(28-Math.abs(loc.lat)*.42);
-  const refUtc=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12));
+  const refUtc=new Date(Date.UTC(yr,d.getMonth(),d.getDate(),12));
   return{
-    year:d.getFullYear(),month:d.getMonth(),dayNum:d.getDate(),doy,week:isoWeek(d),eq,dec,
+    year:yr,month:d.getMonth(),dayNum:d.getDate(),doy,daysInYear,yearPct:((doy/daysInYear)*100).toFixed(1),week:isoWeek(d),eq,dec,
     short:offset===0?`Today (${pad(d.getDate())})`:`${wS[d.getDay()]} ${pad(d.getDate())}`,
-    label:`${wF[d.getDay()]}, ${d.getDate()} ${mF[d.getMonth()]} ${d.getFullYear()}`,
-    rise,set,riseStr:fmtMin(rise),setStr:fmtMin(set),lenStr:`${Math.floor(len/60)}h ${pad(len%60)}m`,
+    label:`${wF[d.getDay()]}, ${d.getDate()} ${mF[d.getMonth()]} ${yr}`,
+    rise,set,riseStr:fmtMin(rise),setStr:fmtMin(set),noonStr:fmtMin(noon),twilightStr:`${fmtMin(dawn)}–${fmtMin(dusk)}`,
+    lenStr:`${Math.floor(len/60)}h ${pad(len%60)}m`,
     moonPct:Math.round((1-Math.cos(age/29.53059*2*Math.PI))/2*100),
+    moonTrend:age<14.765?'Wax':'Wan',
     washTz:tzOffsetMin(refUtc,'America/New_York',-300),
     lonTz:tzOffsetMin(refUtc,'Europe/London',0),
     temps:Array.from({length:24},(_,h)=>Math.round(baseT+Math.sin((h-8)/24*2*Math.PI)*6)),
     dews:Array.from({length:24},(_,h)=>Math.round(baseT+Math.sin((h-8)/24*2*Math.PI)*6)-11),
+    feels:Array.from({length:24},(_,h)=>Math.round(baseT+Math.sin((h-8)/24*2*Math.PI)*6)),
+    rh:Array.from({length:24},(_,h)=>h>=10&&h<=17?38:58),
+    rain:Array(24).fill(0),
+    cloud:Array.from({length:24},(_,h)=>h>=10&&h<=16?20:10),
+    gust:Array.from({length:24},(_,h)=>h>=9&&h<=17?8:5),
     wDir:Array.from({length:24},(_,h)=>h>=9&&h<=17?230:260),wKt:Array.from({length:24},(_,h)=>h>=9&&h<=17?5:3),
-    vis:Array.from({length:24},(_,h)=>h>=9&&h<=17?6000:4000),qnh:Array(24).fill(1016-(offset%2)),
+    vis:Array.from({length:24},(_,h)=>h>=9&&h<=17?6000:4000),qnh:Array(24).fill(1016-(offset%2)),msl:Array(24).fill(1016-(offset%2)),
     source:'Estimate'
   };
 }
@@ -471,24 +576,63 @@ function solarAltitude(dy,totMin){
   return Math.asin(Math.max(-1,Math.min(1,Math.sin(latR)*Math.sin(dy.dec)+Math.cos(latR)*Math.cos(dy.dec)*Math.cos(haR))))*180/Math.PI;
 }
 
-function renderSparkline(temps,activeHour){
+function setBadgeLevel(el,cls){
+  el.classList.remove('lvl-good','lvl-mod','lvl-high');
+  if(cls)el.classList.add(cls);
+}
+
+function renderSparkline(temps,rains,activeHour){
   const svg=$('tempSpark');if(!temps?.length)return;
   const min=Math.min(...temps),max=Math.max(...temps),span=Math.max(1,max-min);
   $('tempRange').textContent=`${min}° / ${max}°C`;
-  const pts=temps.map((t,i)=>[(i/23)*312+4,52-((t-min)/span)*42,t]);
+  const xOf=i=>10+(i/23)*320;
+  const yOf=t=>42-((t-min)/span)*28;
+  const pts=temps.map((t,i)=>[xOf(i),yOf(t),t]);
   const d=pts.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-  const cur=pts[Math.min(23,Math.max(0,activeHour))]||pts[0];
-  svg.innerHTML=`<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`+
-    `<circle cx="${cur[0].toFixed(1)}" cy="${cur[1].toFixed(1)}" r="4" fill="var(--accent)"/>`+
-    `<text x="${Math.min(285,Math.max(6,cur[0]-10)).toFixed(1)}" y="${Math.max(12,cur[1]-8).toFixed(1)}" fill="currentColor" font-size="10" font-family="'Inter',system-ui,-apple-system,sans-serif" font-weight="700">${cur[2]}°</text>`;
+  const rainBars=(rains||[]).map((r,i)=>{
+    const pct=Math.max(0,Math.min(100,Number(r)||0));
+    if(!pct)return'';
+    const bh=(pct/100)*28;
+    return`<rect x="${(xOf(i)-4).toFixed(1)}" y="${(58-bh).toFixed(1)}" width="8" height="${bh.toFixed(1)}" rx="1.5" fill="var(--accent)" opacity="0.22"/>`;
+  }).join('');
+  const minI=temps.indexOf(min),maxI=temps.indexOf(max);
+  const curI=Math.min(23,Math.max(0,activeHour));
+  const cur=pts[curI]||pts[0];
+  const ticks=[0,6,12,18,23].map((h,idx)=>{
+    const lbl=['00','06','12','18','24'][idx];
+    const anchor=idx===0?'start':idx===4?'end':'middle';
+    return`<text x="${xOf(h).toFixed(1)}" y="71" fill="currentColor" opacity="0.48" font-size="8.5" text-anchor="${anchor}" font-family="'Inter',system-ui,-apple-system,sans-serif">${lbl}</text>`;
+  }).join('');
+  const minLbl=Math.abs(minI-curI)>=3?`<circle cx="${pts[minI][0].toFixed(1)}" cy="${pts[minI][1].toFixed(1)}" r="2.2" fill="currentColor" opacity="0.55"/><text x="${Math.min(324,Math.max(14,pts[minI][0])).toFixed(1)}" y="${Math.min(55,pts[minI][1]+12).toFixed(1)}" fill="currentColor" opacity="0.68" font-size="8.5" text-anchor="middle" font-family="'Inter',system-ui,-apple-system,sans-serif">${min}°</text>`:'';
+  const maxLbl=Math.abs(maxI-curI)>=3&&maxI!==minI?`<circle cx="${pts[maxI][0].toFixed(1)}" cy="${pts[maxI][1].toFixed(1)}" r="2.2" fill="currentColor" opacity="0.55"/><text x="${Math.min(324,Math.max(14,pts[maxI][0])).toFixed(1)}" y="${Math.max(8,pts[maxI][1]-5).toFixed(1)}" fill="currentColor" opacity="0.68" font-size="8.5" text-anchor="middle" font-family="'Inter',system-ui,-apple-system,sans-serif">${max}°</text>`:'';
+  svg.innerHTML=`<line x1="10" y1="58" x2="330" y2="58" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>`+
+    rainBars+
+    `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`+
+    minLbl+maxLbl+
+    `<circle cx="${cur[0].toFixed(1)}" cy="${cur[1].toFixed(1)}" r="3.6" fill="var(--accent)"/>`+
+    `<text x="${Math.min(322,Math.max(16,cur[0])).toFixed(1)}" y="${Math.max(10,cur[1]-7).toFixed(1)}" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="'Inter',system-ui,-apple-system,sans-serif" font-weight="700">${cur[2]}°</text>`+
+    ticks;
 }
 
 function fetchAqiAndFx(){
-  fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat.toFixed(4)}&longitude=${loc.lon.toFixed(4)}&current=us_aqi,uv_index`)
+  fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat.toFixed(4)}&longitude=${loc.lon.toFixed(4)}&current=us_aqi,uv_index,pm2_5,pm10,ozone`)
     .then(r=>r.ok?r.json():null).then(d=>{
       if(!d?.current)return;
-      $('aqiBadge').textContent=d.current.us_aqi!=null?`AQI ${Math.round(d.current.us_aqi)}`:'AQI --';
-      $('uvBadge').textContent=d.current.uv_index!=null?`UV ${Number(d.current.uv_index).toFixed(1)}`:'UV --';
+      const c=d.current;
+      const aqiEl=$('aqiBadge'),uvEl=$('uvBadge');
+      if(c.us_aqi!=null){
+        const a=Math.round(c.us_aqi);
+        aqiEl.textContent=`AQI ${a}`;
+        setBadgeLevel(aqiEl,a<=50?'lvl-good':a<=100?'lvl-mod':'lvl-high');
+      }else{aqiEl.textContent='AQI --';setBadgeLevel(aqiEl,'');}
+      if(c.uv_index!=null){
+        const u=Number(c.uv_index);
+        uvEl.textContent=`UV ${u.toFixed(1)}`;
+        setBadgeLevel(uvEl,u<3?'lvl-good':u<6?'lvl-mod':'lvl-high');
+      }else{uvEl.textContent='UV --';setBadgeLevel(uvEl,'');}
+      $('pm25Val').textContent=c.pm2_5!=null?Number(c.pm2_5).toFixed(1):'--';
+      $('pm10Val').textContent=c.pm10!=null?Number(c.pm10).toFixed(0):'--';
+      $('o3Val').textContent=c.ozone!=null?Number(c.ozone).toFixed(0):'--';
     }).catch(()=>{});
 
   fetch('https://api.frankfurter.dev/v1/latest?from=INR&to=USD,EUR,GBP,JPY')
@@ -513,20 +657,27 @@ function rebuild(){
   renderCalendar();
   render();
   fetchAqiAndFx();
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(4)}&longitude=${loc.lon.toFixed(4)}&hourly=temperature_2m,dew_point_2m,surface_pressure,wind_speed_10m,wind_direction_10m,visibility&wind_speed_unit=kn&timezone=auto&forecast_days=4`)
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(4)}&longitude=${loc.lon.toFixed(4)}&hourly=temperature_2m,dew_point_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,cloud_cover,surface_pressure,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility&wind_speed_unit=kn&timezone=auto&forecast_days=4`)
     .then(r=>r.ok?r.json():null).then(data=>{
       if(!data?.hourly)return;
       if(typeof data.utc_offset_seconds==='number')loc.tz=Math.round(data.utc_offset_seconds/60);
       if(typeof data.elevation==='number'&&data.elevation>0)loc.elevFt=Math.round(data.elevation*3.28084);
+      const hr=data.hourly;
       for(let i=0;i<4;i++){
         const s=i*24,dy=days[i];
         dy.source='Open-Meteo';
-        if(data.hourly.temperature_2m)dy.temps=data.hourly.temperature_2m.slice(s,s+24).map(v=>Math.round(v??20));
-        if(data.hourly.dew_point_2m)dy.dews=data.hourly.dew_point_2m.slice(s,s+24).map(v=>Math.round(v??10));
-        if(data.hourly.surface_pressure)dy.qnh=data.hourly.surface_pressure.slice(s,s+24).map(v=>Math.round(v??1015));
-        if(data.hourly.wind_speed_10m)dy.wKt=data.hourly.wind_speed_10m.slice(s,s+24).map(v=>Math.max(1,Math.round(v??3)));
-        if(data.hourly.wind_direction_10m)dy.wDir=data.hourly.wind_direction_10m.slice(s,s+24).map(v=>Math.round((v??250)/10)*10);
-        if(data.hourly.visibility)dy.vis=data.hourly.visibility.slice(s,s+24).map(v=>Math.min(10000,Math.max(1000,Math.round((v??6000)/500)*500)));
+        if(hr.temperature_2m)dy.temps=hr.temperature_2m.slice(s,s+24).map(v=>Math.round(v??20));
+        if(hr.dew_point_2m)dy.dews=hr.dew_point_2m.slice(s,s+24).map(v=>Math.round(v??10));
+        if(hr.apparent_temperature)dy.feels=hr.apparent_temperature.slice(s,s+24).map(v=>Math.round(v??20));
+        if(hr.relative_humidity_2m)dy.rh=hr.relative_humidity_2m.slice(s,s+24).map(v=>Math.round(v??50));
+        if(hr.precipitation_probability)dy.rain=hr.precipitation_probability.slice(s,s+24).map(v=>Math.round(v??0));
+        if(hr.cloud_cover)dy.cloud=hr.cloud_cover.slice(s,s+24).map(v=>Math.round(v??0));
+        if(hr.surface_pressure)dy.qnh=hr.surface_pressure.slice(s,s+24).map(v=>Math.round(v??1015));
+        if(hr.pressure_msl)dy.msl=hr.pressure_msl.slice(s,s+24).map(v=>Math.round(v??1015));
+        if(hr.wind_speed_10m)dy.wKt=hr.wind_speed_10m.slice(s,s+24).map(v=>Math.max(1,Math.round(v??3)));
+        if(hr.wind_gusts_10m)dy.gust=hr.wind_gusts_10m.slice(s,s+24).map(v=>Math.round(v??0));
+        if(hr.wind_direction_10m)dy.wDir=hr.wind_direction_10m.slice(s,s+24).map(v=>Math.round((v??250)/10)*10);
+        if(hr.visibility)dy.vis=hr.visibility.slice(s,s+24).map(v=>Math.min(10000,Math.max(1000,Math.round((v??6000)/500)*500)));
       }
       st.lastMetarKey='';
       render();
@@ -562,11 +713,17 @@ function renderMetar(dy,totMin){
   const utcDt=new Date(Date.UTC(dy.year,dy.month,dy.dayNum,0,totMin-loc.tz));
   const uDay=utcDt.getUTCDate(),uH=utcDt.getUTCHours(),uM=utcDt.getUTCMinutes()>=30?30:0;
   const h=Math.min(23,Math.max(0,Math.floor(totMin/60)));
-  const t=dy.temps[h]??22,dw=dy.dews[h]??10,wd=(dy.wDir[h]??250)%360,wk=dy.wKt[h]??3,vs=dy.vis[h]??5000,qn=dy.qnh[h]??1016;
-  const key=`${loc.icao}|${st.day}|${dy.source}|${uDay}|${uH}|${uM}|${t}|${dw}|${wd}|${wk}|${vs}|${qn}`;
+  const t=dy.temps[h]??22,dw=dy.dews[h]??10,fl=dy.feels[h]??t,rh=dy.rh[h]??50,rn=dy.rain[h]??0,cl=dy.cloud[h]??0;
+  const wd=(dy.wDir[h]??250)%360,wk=dy.wKt[h]??3,gt=dy.gust[h]??0,vs=dy.vis[h]??5000,qn=dy.qnh[h]??1016,msl=dy.msl[h]??qn;
+  const key=`${loc.icao}|${st.day}|${dy.source}|${uDay}|${uH}|${uM}|${t}|${dw}|${fl}|${rh}|${rn}|${cl}|${wd}|${wk}|${gt}|${vs}|${qn}|${msl}`;
   if(key===st.lastMetarKey)return;
   st.lastMetarKey=key;
-  renderSparkline(dy.temps,h);
+
+  $('feelsVal').textContent=`${fl}°C`;
+  $('rhVal').textContent=`${rh}%`;
+  $('rainVal').textContent=`${rn}%`;
+  $('cgVal').textContent=gt>wk?`${cl}% G${gt}`:`${cl}%`;
+  renderSparkline(dy.temps,dy.rain,h);
 
   const fT=v=>v<0?'M'+pad(Math.abs(v)):pad(v);
   const tafStart=new Date(Date.UTC(dy.year,dy.month,dy.dayNum,6));
@@ -574,19 +731,20 @@ function renderMetar(dy,totMin){
   const dS=pad(tafStart.getUTCDate()),nS=pad(tafEnd.getUTCDate());
   const hLater=Math.min(23,h+6),wd2=(dy.wDir[hLater]??230)%360,wk2=dy.wKt[hLater]??5,vs2=dy.vis[hLater]??6000;
   const stn=loc.icao==='LOCAL'?'XXXX':loc.icao;
+  const qnhHint=msl!==qn?`Station ${qn} hPa • MSL ${msl} hPa`:`Altimeter ${qn} hPa`;
 
   const mToks=[
     ['METAR','Simulated Routine Weather Report'],[stn,`${loc.name} (${loc.city})`],
     [`${pad(uDay)}${pad(uH)}${pad(uM)}Z`,`Valid ${pad(uH)}:${pad(uM)} UTC`],
-    [`${String(wd).padStart(3,'0')}${pad(wk)}KT`,`Wind ${wd}° at ${wk} kt`]
+    [`${String(wd).padStart(3,'0')}${pad(wk)}KT`,`Wind ${wd}° at ${wk} kt${gt>wk?` (gust ${gt} kt)`:''}`]
   ];
   if(vs>=9999){mToks.push(['CAVOK','Ceiling & Visibility OK (≥10 km)']);}
   else{
     mToks.push([String(vs).padStart(4,'0'),`Visibility ${vs} m`]);
     if(vs<=3000)mToks.push(['BR','Mist']);else if(vs<=6000)mToks.push(['HZ','Haze']);
-    mToks.push([h>=10&&h<=16?'SCT035':'FEW030',h>=10&&h<=16?'Scattered clouds at 3,500 ft':'Few clouds at 3,000 ft']);
+    mToks.push([cl>=75?'OVC030':cl>=40?'BKN030':cl>=15?'SCT035':'FEW035',`Cloud cover ~${cl}%`]);
   }
-  mToks.push([`${fT(t)}/${fT(dw)}`,`Temp ${t}°C / Dewpoint ${dw}°C`],[`Q${qn}`,`Altimeter ${qn} hPa`],['NOSIG','No significant change in 2h']);
+  mToks.push([`${fT(t)}/${fT(dw)}`,`Temp ${t}°C / Dewpoint ${dw}°C`],[`Q${qn}`,qnhHint],['NOSIG','No significant change in 2h']);
 
   const tToks=[
     ['TAF','Simulated Terminal Aerodrome Forecast'],[stn,loc.name],[`${dS}0500Z`,`Issued ${dS} 05:00Z`],
@@ -598,25 +756,30 @@ function renderMetar(dy,totMin){
 
   st.rawMetar=mToks.map(x=>x[0]).join(' ')+'\n'+tToks.map(x=>x[0]).join(' ');
   $('metarHeader').textContent=`${loc.icao==='LOCAL'?'LOCAL':`${loc.icao} (${loc.iata})`} • ${dy.source}`;
-  $('flightCat').textContent=vs>=5000?'VFR':'MVFR';
+  const fc=$('flightCat');
+  if(vs>=5000){fc.textContent='VFR';setBadgeLevel(fc,'lvl-good');}
+  else if(vs>=1600){fc.textContent='MVFR';setBadgeLevel(fc,'lvl-mod');}
+  else{fc.textContent='IFR';setBadgeLevel(fc,'lvl-high');}
   const mount=(el,arr)=>{el.innerHTML='';arr.forEach(([c,d])=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.onmouseenter=b.onfocus=b.onclick=()=>{$('tokenHint').textContent=d;};el.appendChild(b);});};
   mount($('metarTokens'),mToks);mount($('tafTokens'),tToks);
 }
 
 function fmtWorld(totMin,sec,targetTz){
-  const raw=totMin+(targetTz-loc.tz),shift=raw<0?' (-1d)':raw>=1440?' (+1d)':'',m=((raw%1440)+1440)%1440;
+  const raw=totMin+(targetTz-loc.tz),shift=raw<0?' -1d':raw>=1440?' +1d':'',m=((raw%1440)+1440)%1440;
   const hr=Math.floor(m/60);
-  return{str:`${pad(hr)}:${pad(m%60)}:${pad(sec)}${shift}`,open:hr>=9&&hr<18};
+  return{str:`${pad(hr)}:${pad(m%60)}:${pad(sec)}`,shift,open:hr>=9&&hr<18};
 }
 
 function render(){
   const dy=days[st.day];if(!dy)return;
   $('locTitle').textContent=loc.city;
-  $('locMeta').textContent=`${Math.abs(loc.lat).toFixed(2)}°${loc.lat>=0?'N':'S'} ${Math.abs(loc.lon).toFixed(2)}°${loc.lon>=0?'E':'W'} • ${loc.src}`;
+  const elev=loc.elevFt?` • ${Math.round(loc.elevFt).toLocaleString('en-IN')} ft`:'';
+  $('locMeta').textContent=`${Math.abs(loc.lat).toFixed(2)}°${loc.lat>=0?'N':'S'} ${Math.abs(loc.lon).toFixed(2)}°${loc.lon>=0?'E':'W'}${elev} • ${loc.src}`;
   $('tzAbbrev').textContent=fmtTz(loc.tz);
-  $('calMeta').textContent=`W${pad(dy.week)} • D${dy.doy}`;
+  $('yearMeta').textContent=`D${dy.doy}/${dy.daysInYear} • ${dy.yearPct}%`;
   $('centerDate').textContent=dy.label;
-  $('sunriseVal').textContent=dy.riseStr;$('sunsetVal').textContent=dy.setStr;$('daylenVal').textContent=dy.lenStr;$('moonVal').textContent=`${dy.moonPct}%`;
+  $('sunriseVal').textContent=dy.riseStr;$('sunsetVal').textContent=dy.setStr;$('daylenVal').textContent=dy.lenStr;
+  $('noonVal').textContent=dy.noonStr;$('twilightVal').textContent=dy.twilightStr;$('moonVal').textContent=`${dy.moonPct}% ${dy.moonTrend}`;
   tick();
 }
 
@@ -640,23 +803,97 @@ function tick(){
   $('sunAltVal').textContent=`${alt>=0?'+':''}${alt.toFixed(1)}°`;
   $('centerTime').textContent=`${pad(h)}:${pad(m)}:${pad(s)}`;
 
-  const setZone=(id,dotId,tz)=>{const w=fmtWorld(tot,s,tz);$(id).textContent=w.str;$(dotId).className=`dot ${w.open?'open':'off'}`;};
-  setZone('tzUtc','dotUtc',0);
-  setZone('tzWash','dotWash',dy.washTz);$('tzWashMeta').textContent=dy.washTz===-240?'EDT (UTC-4)':'EST (UTC-5)';
-  setZone('tzLon','dotLon',dy.lonTz);$('tzLonMeta').textContent=dy.lonTz===60?'BST (UTC+1)':'GMT (UTC+0)';
-  setZone('tzDxb','dotDxb',240);setZone('tzMsk','dotMsk',180);setZone('tzPek','dotPek',480);
+  const setZone=(id,dotId,metaId,lbl,tz)=>{
+    const w=fmtWorld(tot,s,tz);
+    $(id).textContent=w.str;
+    $(dotId).className=`dot ${w.open?'open':'off'}`;
+    $(metaId).textContent=`${lbl}${w.shift}`;
+  };
+  setZone('tzUtc','dotUtc','tzUtcMeta','UTC+0',0);
+  setZone('tzWash','dotWash','tzWashMeta',dy.washTz===-240?'EDT':'EST',dy.washTz);
+  setZone('tzLon','dotLon','tzLonMeta',dy.lonTz===60?'BST':'GMT',dy.lonTz);
+  setZone('tzDxb','dotDxb','tzDxbMeta','UTC+4',240);
+  setZone('tzMsk','dotMsk','tzMskMeta','UTC+3',180);
+  setZone('tzPek','dotPek','tzPekMeta','UTC+8',480);
   renderMetar(dy,tot);
+  renderCountdown();
 }
 
 let pomoTotal=1500,pomoLeft=1500,pomoInt=null;
+function todayKey(){
+  const n=localNow();
+  return`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;
+}
+function getPomoStats(){
+  try{
+    const s=JSON.parse(localStorage.getItem('dash_pomo_stats')||'null');
+    if(s&&s.date===todayKey()&&typeof s.count==='number')return s;
+  }catch{}
+  return{date:todayKey(),count:0};
+}
+function renderPomoStats(){
+  const s=getPomoStats();
+  $('pomoDone').textContent=`${s.count} done`;
+}
+function bumpPomoDone(){
+  const s=getPomoStats();
+  s.count+=1;
+  try{localStorage.setItem('dash_pomo_stats',JSON.stringify(s));}catch{}
+  renderPomoStats();
+}
 function renderPomo(){
   $('pomoDisplay').textContent=`${pad(Math.floor(pomoLeft/60))}:${pad(pomoLeft%60)}`;
   $('pomoToggle').textContent=pomoInt?'Pause':'Start';
 }
 
+let cdTarget=null;
+function renderCountdown(){
+  const lbl=$('cdLabel'),val=$('cdVal');
+  if(!cdTarget?.date){lbl.textContent='Target';val.textContent='Set…';return;}
+  lbl.textContent=cdTarget.label||'Target';
+  const [y,m,d]=cdTarget.date.split('-').map(Number);
+  if(!y||!m||!d){val.textContent='Set…';return;}
+  const targetMs=new Date(y,m-1,d,0,0,0).getTime();
+  const n=localNow();
+  const diffMin=Math.round((targetMs-n.getTime())/60000);
+  if(diffMin===0||(diffMin>-1440&&diffMin<0)){val.textContent='Today';return;}
+  const past=diffMin<0,abs=Math.abs(diffMin);
+  const dd=Math.floor(abs/1440),hh=Math.floor((abs%1440)/60);
+  val.textContent=past?`${dd}d ago`:`${dd}d ${pad(hh)}h`;
+}
+function initCountdown(){
+  cdTarget=null;
+  try{
+    const s=JSON.parse(localStorage.getItem('dash_countdown')||'null');
+    if(s&&s.date)cdTarget=s;
+  }catch{}
+  $('cdNameIn').value=cdTarget?.label||'';
+  $('cdDateIn').value=cdTarget?.date||'';
+  renderCountdown();
+}
+
+function initBattery(){
+  if(!navigator.getBattery)return;
+  navigator.getBattery().then(b=>{
+    const el=$('batStatus');
+    const draw=()=>{
+      const pct=Math.round(b.level*100);
+      el.textContent=`${b.charging?'⚡':'Bat '}${pct}%`;
+      el.title=`Battery ${pct}%${b.charging?' (Charging)':''}`;
+      el.style.display='inline';
+    };
+    draw();
+    b.addEventListener('levelchange',draw);
+    b.addEventListener('chargingchange',draw);
+  }).catch(()=>{});
+}
+
 function initTodos(){
-  let items=[{t:'',d:false},{t:'',d:false},{t:'',d:false}];
-  try{const s=JSON.parse(localStorage.getItem('dash_todos')||'null');if(Array.isArray(s)&&s.length===3)items=s;}catch{}
+  let items=[];
+  try{
+    const s=JSON.parse(localStorage.getItem('dash_todos')||'null');
+    if(Array.isArray(s))items=s.filter(x=>x&&typeof x.t==='string'&&x.t.trim()!=='').map(x=>({t:x.t,d:!!x.d}));
+  }catch{}
   const save=()=>{try{localStorage.setItem('dash_todos',JSON.stringify(items));}catch{}};
   const draw=()=>{
     const box=$('todoList');box.innerHTML='';
@@ -664,12 +901,25 @@ function initTodos(){
       const row=document.createElement('div');row.className='todo-item'+(it.d?' done':'');
       const chk=Object.assign(document.createElement('input'),{type:'checkbox',checked:it.d});
       chk.onchange=()=>{it.d=chk.checked;save();draw();};
-      const inp=Object.assign(document.createElement('input'),{type:'text',value:it.t,placeholder:`Priority #${i+1}…`});
+      const inp=Object.assign(document.createElement('input'),{type:'text',value:it.t,placeholder:'Task…'});
       inp.oninput=()=>{it.t=inp.value;save();};
-      row.append(chk,inp);box.appendChild(row);
+      const del=Object.assign(document.createElement('button'),{type:'button',className:'todo-del',textContent:'×',title:'Delete task'});
+      del.setAttribute('aria-label','Delete task');
+      del.onclick=()=>{items.splice(i,1);save();draw();};
+      row.append(chk,inp,del);box.appendChild(row);
     });
+    const done=items.filter(x=>x.d).length;
+    $('todoCount').textContent=`${done}/${items.length}`;
   };
-  $('clearTodosBtn').onclick=()=>{items=[{t:'',d:false},{t:'',d:false},{t:'',d:false}];save();draw();};
+  $('todoAddForm').onsubmit=e=>{
+    e.preventDefault();
+    const val=$('todoAddInput').value.trim();
+    if(!val)return;
+    items.push({t:val,d:false});
+    $('todoAddInput').value='';
+    save();draw();
+  };
+  $('clearDoneBtn').onclick=()=>{items=items.filter(x=>!x.d);save();draw();};
   draw();
 }
 
@@ -680,6 +930,7 @@ function updateNetStatus(){
 window.addEventListener('DOMContentLoaded',()=>{
   loadLocation();
   updateNetStatus();
+  initBattery();
   window.addEventListener('online',()=>{updateNetStatus();rebuild();});
   window.addEventListener('offline',updateNetStatus);
 
@@ -738,7 +989,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   $('copyMetarBtn').onclick=()=>{
     navigator.clipboard?.writeText(st.rawMetar).then(()=>{
       $('copyMetarBtn').textContent='Copied!';
-      setTimeout(()=>{$('copyMetarBtn').textContent='Copy Raw METAR & TAF';},1500);
+      setTimeout(()=>{$('copyMetarBtn').textContent='Copy METAR';},1500);
     }).catch(()=>{});
   };
 
@@ -746,7 +997,11 @@ window.addEventListener('DOMContentLoaded',()=>{
     if(pomoInt){clearInterval(pomoInt);pomoInt=null;renderPomo();return;}
     pomoInt=setInterval(()=>{
       if(pomoLeft>0){pomoLeft--;renderPomo();}
-      else{clearInterval(pomoInt);pomoInt=null;$('pomoMode').textContent='DONE!';renderPomo();}
+      else{
+        clearInterval(pomoInt);pomoInt=null;
+        if(pomoTotal===1500)bumpPomoDone();
+        $('pomoMode').textContent='DONE!';renderPomo();
+      }
     },1000);
     renderPomo();
   };
@@ -758,6 +1013,18 @@ window.addEventListener('DOMContentLoaded',()=>{
     $('pomoMode').textContent=pomoTotal===1500?'FOCUS':'BREAK';
     renderPomo();
   };
+  renderPomoStats();
+
+  $('cdToggleBtn').onclick=()=>{$('cdEdit').classList.toggle('open');};
+  $('cdSaveBtn').onclick=()=>{
+    const label=$('cdNameIn').value.trim()||'Target';
+    const date=$('cdDateIn').value;
+    cdTarget=date?{label,date}:null;
+    try{if(cdTarget)localStorage.setItem('dash_countdown',JSON.stringify(cdTarget));else localStorage.removeItem('dash_countdown');}catch{}
+    $('cdEdit').classList.remove('open');
+    renderCountdown();
+  };
+  initCountdown();
 
   initTodos();
   const scr=$('scratch');
@@ -768,8 +1035,9 @@ window.addEventListener('DOMContentLoaded',()=>{
   $('clearScratchBtn').onclick=()=>{if(!scr.value||confirm('Clear scratchpad?')){scr.value='';try{localStorage.setItem('dash_scratch','');}catch{}}};
 
   document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
     const tag=document.activeElement?.tagName;
-    if(tag==='INPUT'||tag==='TEXTAREA')return;
+    if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
     if(e.key==='/'){e.preventDefault();$('searchInput').focus();}
     else if(e.key>='1'&&e.key<='4')selectDay(+e.key-1);
     else if(e.key.toLowerCase()==='l'){st.sim=false;tick();}

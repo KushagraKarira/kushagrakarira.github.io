@@ -124,7 +124,7 @@ a.button img,button img,nav.header img{width:15px;height:15px;vertical-align:mid
 @media(min-width:760px){
   :root{--content-width:min(92%,900px)}
   body.wide{--content-width:min(94%,1100px)}
-  body.dashboard{--content-width:min(96%,1440px)}
+  body.dashboard{--content-width:min(98%,1680px);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .page{grid-template-columns:repeat(3,1fr)}
 }
 
