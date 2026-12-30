@@ -340,25 +340,50 @@ input[type=range]{width:100%;padding:0;min-height:16px;accent-color:var(--accent
 
 <script>
 const AIRPORTS=[
-  {icao:'VAUD',iata:'UDR',name:'Maharana Pratap Airport',city:'Udaipur, Rajasthan',lat:24.6177,lon:73.8961,elevFt:1684,tz:330},
-  {icao:'VIDP',iata:'DEL',name:'Indira Gandhi Intl',city:'New Delhi, India',lat:28.5562,lon:77.1,elevFt:777,tz:330},
-  {icao:'VABB',iata:'BOM',name:'CSMIA Mumbai',city:'Mumbai, Maharashtra',lat:19.0896,lon:72.8656,elevFt:39,tz:330},
-  {icao:'VOBL',iata:'BLR',name:'Kempegowda Intl',city:'Bengaluru, Karnataka',lat:13.1986,lon:77.7066,elevFt:3000,tz:330},
-  {icao:'KJFK',iata:'JFK',name:'John F. Kennedy Intl',city:'New York, NY',lat:40.6413,lon:-73.7781,elevFt:13,tz:-300},
-  {icao:'KIAD',iata:'IAD',name:'Washington Dulles Intl',city:'Washington, D.C.',lat:38.9531,lon:-77.4565,elevFt:312,tz:-300},
-  {icao:'KLAX',iata:'LAX',name:'Los Angeles Intl',city:'Los Angeles, CA',lat:33.9416,lon:-118.4085,elevFt:128,tz:-480},
-  {icao:'EGLL',iata:'LHR',name:'London Heathrow',city:'London, UK',lat:51.47,lon:-0.4543,elevFt:83,tz:0},
-  {icao:'LFPG',iata:'CDG',name:'Paris Charles de Gaulle',city:'Paris, France',lat:49.0097,lon:2.5479,elevFt:392,tz:60},
-  {icao:'UUEE',iata:'SVO',name:'Sheremetyevo Intl',city:'Moscow, Russia',lat:55.9726,lon:37.4146,elevFt:622,tz:180},
-  {icao:'OMDB',iata:'DXB',name:'Dubai Intl',city:'Dubai, UAE',lat:25.2532,lon:55.3657,elevFt:62,tz:240},
-  {icao:'WSSS',iata:'SIN',name:'Singapore Changi',city:'Singapore',lat:1.3644,lon:103.9915,elevFt:22,tz:480},
-  {icao:'ZBAA',iata:'PEK',name:'Beijing Capital Intl',city:'Beijing, China',lat:40.0799,lon:116.6031,elevFt:116,tz:480},
-  {icao:'RJTT',iata:'HND',name:'Tokyo Haneda',city:'Tokyo, Japan',lat:35.5494,lon:139.7798,elevFt:35,tz:540}
+  {icao:'VAUD',iata:'UDR',name:'Maharana Pratap Airport',city:'Udaipur, Rajasthan',lat:24.6177,lon:73.8961,elevFt:1684,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VAAH',iata:'AMD',name:'Sardar Vallabhbhai Patel Intl',city:'Ahmedabad, Gujarat',lat:23.0772,lon:72.6347,elevFt:189,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VIJP',iata:'JAI',name:'Jaipur Intl',city:'Jaipur, Rajasthan',lat:26.8242,lon:75.8122,elevFt:1263,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VIDP',iata:'DEL',name:'Indira Gandhi Intl',city:'New Delhi, India',lat:28.5562,lon:77.1,elevFt:777,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VABB',iata:'BOM',name:'CSMIA Mumbai',city:'Mumbai, Maharashtra',lat:19.0896,lon:72.8656,elevFt:39,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VAPO',iata:'PNQ',name:'Pune Intl',city:'Pune, Maharashtra',lat:18.5822,lon:73.9197,elevFt:1942,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VOBL',iata:'BLR',name:'Kempegowda Intl',city:'Bengaluru, Karnataka',lat:13.1986,lon:77.7066,elevFt:3000,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VOHS',iata:'HYD',name:'Rajiv Gandhi Intl',city:'Hyderabad, Telangana',lat:17.2403,lon:78.4294,elevFt:2024,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VOMM',iata:'MAA',name:'Chennai Intl',city:'Chennai, Tamil Nadu',lat:12.9941,lon:80.1709,elevFt:52,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VECC',iata:'CCU',name:'Netaji Subhas Chandra Bose Intl',city:'Kolkata, West Bengal',lat:22.6547,lon:88.4467,elevFt:16,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VOGO',iata:'GOI',name:'Goa Dabolim',city:'Goa, India',lat:15.3808,lon:73.8314,elevFt:150,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VICG',iata:'IXC',name:'Chandigarh Intl',city:'Chandigarh, India',lat:30.6735,lon:76.7885,elevFt:1012,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VOCI',iata:'COK',name:'Cochin Intl',city:'Kochi, Kerala',lat:10.152,lon:76.4019,elevFt:30,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VILK',iata:'LKO',name:'Chaudhary Charan Singh Intl',city:'Lucknow, UP',lat:26.7606,lon:80.8893,elevFt:410,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VAID',iata:'IDR',name:'Devi Ahilyabai Holkar Intl',city:'Indore, MP',lat:22.7218,lon:75.8011,elevFt:1850,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'VANP',iata:'NAG',name:'Dr. Babasaheb Ambedkar Intl',city:'Nagpur, Maharashtra',lat:21.0922,lon:79.0472,elevFt:1033,tz:330,tzName:'Asia/Kolkata'},
+  {icao:'KJFK',iata:'JFK',name:'John F. Kennedy Intl',city:'New York, NY',lat:40.6413,lon:-73.7781,elevFt:13,tz:-300,tzName:'America/New_York'},
+  {icao:'KIAD',iata:'IAD',name:'Washington Dulles Intl',city:'Washington, D.C.',lat:38.9531,lon:-77.4565,elevFt:312,tz:-300,tzName:'America/New_York'},
+  {icao:'KORD',iata:'ORD',name:"Chicago O'Hare Intl",city:'Chicago, IL',lat:41.9742,lon:-87.9073,elevFt:672,tz:-360,tzName:'America/Chicago'},
+  {icao:'KLAX',iata:'LAX',name:'Los Angeles Intl',city:'Los Angeles, CA',lat:33.9416,lon:-118.4085,elevFt:128,tz:-480,tzName:'America/Los_Angeles'},
+  {icao:'KSFO',iata:'SFO',name:'San Francisco Intl',city:'San Francisco, CA',lat:37.6213,lon:-122.379,elevFt:13,tz:-480,tzName:'America/Los_Angeles'},
+  {icao:'KSEA',iata:'SEA',name:'Seattle-Tacoma Intl',city:'Seattle, WA',lat:47.4502,lon:-122.3088,elevFt:433,tz:-480,tzName:'America/Los_Angeles'},
+  {icao:'EGLL',iata:'LHR',name:'London Heathrow',city:'London, UK',lat:51.47,lon:-0.4543,elevFt:83,tz:0,tzName:'Europe/London'},
+  {icao:'LFPG',iata:'CDG',name:'Paris Charles de Gaulle',city:'Paris, France',lat:49.0097,lon:2.5479,elevFt:392,tz:60,tzName:'Europe/Paris'},
+  {icao:'EHAM',iata:'AMS',name:'Amsterdam Schiphol',city:'Amsterdam, Netherlands',lat:52.3086,lon:4.7639,elevFt:-11,tz:60,tzName:'Europe/Amsterdam'},
+  {icao:'EDDF',iata:'FRA',name:'Frankfurt Airport',city:'Frankfurt, Germany',lat:50.0379,lon:8.5622,elevFt:364,tz:60,tzName:'Europe/Berlin'},
+  {icao:'BIKF',iata:'KEF',name:'Keflavik Intl',city:'Reykjavik, Iceland',lat:63.985,lon:-22.6056,elevFt:171,tz:0,tzName:'Atlantic/Reykjavik'},
+  {icao:'UUEE',iata:'SVO',name:'Sheremetyevo Intl',city:'Moscow, Russia',lat:55.9726,lon:37.4146,elevFt:622,tz:180,tzName:'Europe/Moscow'},
+  {icao:'OMDB',iata:'DXB',name:'Dubai Intl',city:'Dubai, UAE',lat:25.2532,lon:55.3657,elevFt:62,tz:240,tzName:'Asia/Dubai'},
+  {icao:'OMAA',iata:'AUH',name:'Zayed Intl',city:'Abu Dhabi, UAE',lat:24.433,lon:54.6511,elevFt:88,tz:240,tzName:'Asia/Dubai'},
+  {icao:'OTHH',iata:'DOH',name:'Hamad Intl',city:'Doha, Qatar',lat:25.2731,lon:51.6081,elevFt:13,tz:180,tzName:'Asia/Qatar'},
+  {icao:'WSSS',iata:'SIN',name:'Singapore Changi',city:'Singapore',lat:1.3644,lon:103.9915,elevFt:22,tz:480,tzName:'Asia/Singapore'},
+  {icao:'VHHH',iata:'HKG',name:'Hong Kong Intl',city:'Hong Kong',lat:22.308,lon:113.9185,elevFt:28,tz:480,tzName:'Asia/Hong_Kong'},
+  {icao:'WIII',iata:'CGK',name:'Soekarno-Hatta Intl',city:'Jakarta, Indonesia',lat:-6.1256,lon:106.6559,elevFt:34,tz:420,tzName:'Asia/Jakarta'},
+  {icao:'ZBAA',iata:'PEK',name:'Beijing Capital Intl',city:'Beijing, China',lat:40.0799,lon:116.6031,elevFt:116,tz:480,tzName:'Asia/Shanghai'},
+  {icao:'RJTT',iata:'HND',name:'Tokyo Haneda',city:'Tokyo, Japan',lat:35.5494,lon:139.7798,elevFt:35,tz:540,tzName:'Asia/Tokyo'},
+  {icao:'RJAA',iata:'NRT',name:'Narita Intl',city:'Tokyo (Narita), Japan',lat:35.772,lon:140.3929,elevFt:141,tz:540,tzName:'Asia/Tokyo'},
+  {icao:'YSSY',iata:'SYD',name:'Sydney Kingsford Smith',city:'Sydney, Australia',lat:-33.9399,lon:151.1753,elevFt:21,tz:600,tzName:'Australia/Sydney'},
+  {icao:'NZAA',iata:'AKL',name:'Auckland Airport',city:'Auckland, New Zealand',lat:-37.0082,lon:174.785,elevFt:23,tz:720,tzName:'Pacific/Auckland'}
 ];
 const BACKUP_KEYS=['dash_loc','dash_todos','dash_scratch','dash_pomo_stats','dash_countdown','md2pdf_drafts','md2pdf_active_id','md2pdf_content'];
 
 let loc={...AIRPORTS[0],src:'Default'},days=[],wakeLock=null;
-const st={day:0,sim:false,simMin:720,rawMetar:'',lastMetarKey:'',lastDateKey:'',fx:{},calOffset:0};
+const st={day:0,sim:false,simMin:720,rawMetar:'',lastMetarKey:'',lastDateKey:'',fx:{},calOffset:0,wxReqId:0,aqiReqId:0};
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
 const fmtMin=m=>{const x=((m%1440)+1440)%1440;return`${pad(Math.floor(x/60))}:${pad(x%60)}`;};
 const fmtTz=m=>`UTC${m>=0?'+':'-'}${pad(Math.floor(Math.abs(m)/60))}:${pad(Math.abs(m)%60)}`;
@@ -380,7 +405,7 @@ function isoWeek(d){
 }
 
 function nearestAp(lat,lon){
-  let best=null,minD=220;
+  let best=null,minD=50;
   for(const a of AIRPORTS){
     const dLat=(a.lat-lat)*Math.PI/180,dLon=(a.lon-lon)*Math.PI/180;
     const h=Math.sin(dLat/2)**2+Math.cos(lat*Math.PI/180)*Math.cos(a.lat*Math.PI/180)*Math.sin(dLon/2)**2;
@@ -623,22 +648,32 @@ function renderSparkline(temps,rains,activeHour){
     ticks;
 }
 
+function resetAqiUi(){
+  $('aqiBadge').textContent='AQI --';setBadgeLevel($('aqiBadge'),'');
+  $('uvBadge').textContent='UV --';setBadgeLevel($('uvBadge'),'');
+  $('pm25Val').textContent='--';
+  $('pm10Val').textContent='--';
+  $('o3Val').textContent='--';
+}
+
 function fetchAqiAndFx(){
+  const aqiId=++st.aqiReqId;
+  resetAqiUi();
   fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat.toFixed(4)}&longitude=${loc.lon.toFixed(4)}&current=us_aqi,uv_index,pm2_5,pm10,ozone`)
     .then(r=>r.ok?r.json():null).then(d=>{
-      if(!d?.current)return;
+      if(aqiId!==st.aqiReqId||!d?.current)return;
       const c=d.current;
       const aqiEl=$('aqiBadge'),uvEl=$('uvBadge');
       if(c.us_aqi!=null){
         const a=Math.round(c.us_aqi);
         aqiEl.textContent=`AQI ${a}`;
         setBadgeLevel(aqiEl,a<=50?'lvl-good':a<=100?'lvl-mod':'lvl-high');
-      }else{aqiEl.textContent='AQI --';setBadgeLevel(aqiEl,'');}
+      }
       if(c.uv_index!=null){
         const u=Number(c.uv_index);
         uvEl.textContent=`UV ${u.toFixed(1)}`;
         setBadgeLevel(uvEl,u<3?'lvl-good':u<6?'lvl-mod':'lvl-high');
-      }else{uvEl.textContent='UV --';setBadgeLevel(uvEl,'');}
+      }
       $('pm25Val').textContent=c.pm2_5!=null?Number(c.pm2_5).toFixed(1):'--';
       $('pm10Val').textContent=c.pm10!=null?Number(c.pm10).toFixed(0):'--';
       $('o3Val').textContent=c.ozone!=null?Number(c.ozone).toFixed(0):'--';
@@ -658,6 +693,7 @@ function fetchAqiAndFx(){
 }
 
 function rebuild(){
+  const wxId=++st.wxReqId;
   const now=localNow();
   st.lastDateKey=`${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
   days=[0,1,2,3].map(i=>computeDay(now,i));
@@ -668,9 +704,20 @@ function rebuild(){
   fetchAqiAndFx();
   fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(4)}&longitude=${loc.lon.toFixed(4)}&hourly=temperature_2m,dew_point_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,cloud_cover,surface_pressure,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility&wind_speed_unit=kn&timezone=auto&forecast_days=4`)
     .then(r=>r.ok?r.json():null).then(data=>{
-      if(!data?.hourly)return;
+      if(wxId!==st.wxReqId||!data?.hourly)return;
+      const prevTz=loc.tz;
       if(typeof data.utc_offset_seconds==='number')loc.tz=Math.round(data.utc_offset_seconds/60);
-      if(typeof data.elevation==='number'&&data.elevation>0)loc.elevFt=Math.round(data.elevation*3.28084);
+      if(typeof data.elevation==='number'&&Number.isFinite(data.elevation))loc.elevFt=Math.round(data.elevation*3.28084);
+      if(loc.tz!==prevTz){
+        saveLocation();
+        const now2=localNow();
+        st.lastDateKey=`${now2.getFullYear()}-${now2.getMonth()}-${now2.getDate()}`;
+        days=[0,1,2,3].map(i=>computeDay(now2,i));
+        document.querySelectorAll('#dayTabs button').forEach((b,i)=>{if(days[i])b.textContent=days[i].short;});
+        renderCalendar();
+      }else{
+        saveLocation();
+      }
       const hr=data.hourly;
       for(let i=0;i<4;i++){
         const s=i*24,dy=days[i];
@@ -697,14 +744,14 @@ function rebuild(){
     }).catch(()=>{});
 }
 
-function setCoords(lat,lon,city,src){
+function setCoords(lat,lon,city,src,hintIcao=''){
   const ap=nearestAp(lat,lon);
   loc={
     city:city||ap?.city||'Local Position',
-    icao:ap?ap.icao:'LOCAL',iata:ap?ap.iata:'—',
-    name:ap?ap.name:`${city||'Local'} Coordinates`,lat,lon,
-    elevFt:ap?ap.elevFt:500,
-    tz:src.includes('Device')?-new Date().getTimezoneOffset():(ap?ap.tz:Math.round(lon/15*2)*30),
+    icao:hintIcao||(ap?ap.icao:'LOCAL'),iata:hintIcao&&hintIcao!==ap?.icao?'—':(ap?ap.iata:'—'),
+    name:hintIcao&&hintIcao!==ap?.icao?(city||`${hintIcao} Airport`):(ap?ap.name:`${city||'Local'} Coordinates`),lat,lon,
+    elevFt:ap?ap.elevFt:0,
+    tz:src.includes('Device')?-new Date().getTimezoneOffset():(ap?tzOffsetMin(new Date(),ap.tzName,ap.tz):Math.round(lon/15*2)*30),
     src
   };
   saveLocation();
@@ -1027,13 +1074,28 @@ window.addEventListener('DOMContentLoaded',()=>{
 
   $('searchForm').onsubmit=e=>{
     e.preventDefault();const q=$('searchInput').value.trim();if(!q)return;$('searchInput').value='';
-    const ap=AIRPORTS.find(a=>a.icao===q.toUpperCase()||a.iata===q.toUpperCase()||a.city.toUpperCase().includes(q.toUpperCase()));
-    if(ap){loc={...ap,src:`Selected (${ap.icao})`};saveLocation();rebuild();return;}
+    const upper=q.toUpperCase();
+    const ap=AIRPORTS.find(a=>a.icao===upper||a.iata===upper||a.city.toUpperCase().includes(upper));
+    if(ap){
+      loc={...ap,tz:tzOffsetMin(new Date(),ap.tzName,ap.tz),src:`Selected (${ap.icao})`};
+      saveLocation();
+      const n=localNow();st.sim=false;st.simMin=n.getHours()*60+n.getMinutes();$('scrubber').value=st.simMin;
+      rebuild();return;
+    }
+    const isCode=/^[A-Za-z]{4}$/.test(q);
     $('locMeta').textContent=`Searching “${q}”…`;
-    fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en&format=json`)
+    fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`)
       .then(r=>r.ok?r.json():null).then(d=>{
-        if(d?.results?.[0]){const x=d.results[0];setCoords(x.latitude,x.longitude,[x.name,x.admin1||x.country].filter(Boolean).join(', '),'Searched');}
-        else{$('locMeta').textContent=`No match found for “${q}”`;}
+        const list=d?.results||[];
+        const airportRe=/airport|intl|international|aerodrome|airfield/i;
+        const apHit=isCode?list.find(x=>airportRe.test(x.name||'')):null;
+        const hit=apHit||list[0];
+        if(hit){
+          const label=[hit.name,hit.admin1||hit.country].filter(Boolean).join(', ');
+          setCoords(hit.latitude,hit.longitude,label,'Searched',apHit?upper:'');
+        }else{
+          $('locMeta').textContent=`No match found for “${q}”`;
+        }
       }).catch(()=>{$('locMeta').textContent='Search failed — check connection';});
   };
 
