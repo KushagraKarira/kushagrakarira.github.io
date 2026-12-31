@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Prices — Kushagra Karira</title>
+<meta name="description" content="Indian Nifty 50 (NSE) stock price snapshots and quote lookup.">
+<meta name="author" content="Kushagra Karira">
+<meta name="theme-color" content="#3584e4">
+<link rel="canonical" href="https://kushagrakarira.com/Tools/stoks">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kushagra Karira">
+<meta property="og:title" content="Stock Prices — Kushagra Karira">
+<meta property="og:description" content="Indian Nifty 50 (NSE) stock price snapshots and quote lookup.">
+<meta property="og:url" content="https://kushagrakarira.com/Tools/stoks">
+<meta property="og:image" content="https://kushagrakarira.com/images/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../style.css">
+<script src="../header.js" defer></script>
+<style>
+.controls{display:grid;gap:8px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--surface-alt);border-radius:14px;padding:10px 12px;border:1px solid var(--surface-border);min-width:0;transition:background-color .15s ease,border-color .15s ease}
+button.card{width:100%;text-align:left;display:block;font:inherit;color:inherit;cursor:pointer}
+@media(hover:hover){button.card:hover{background:var(--surface);color:var(--text);border-color:var(--accent)}}
+@media(hover:hover){button.card:hover .chg.positive{color:var(--positive)}button.card:hover .chg.negative{color:var(--destructive)}button.card:hover .chg.zero{color:inherit;opacity:.7}}
+.sym-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.sym{font-weight:700;font-size:.95em}
+.exch{font-size:.68em;opacity:.6;white-space:nowrap}
+.name{font-size:.76em;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.price{font-size:.95em;font-weight:600}
+.chg{font-size:.82em;font-weight:600}
+.quote-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.quote-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.quote-btn{width:auto;min-height:32px;padding:4px 10px;border-radius:10px;font-size:.82em;text-align:center}
+.quote-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 16px;margin-top:8px;font-size:.85em}
+@media(min-width:760px){.quote-stats{grid-template-columns:repeat(4,1fr)}}
+.stat-label{font-size:.78em;opacity:.68}
+</style>
+</head>
+<body class="wide">
+<nav class="header" data-site-header></nav>
+<header class="hbar">
+  <a class="button" href="/Tools" aria-label="Back to Tools">←</a>
+  <strong>Stock Prices</strong>
+  <button type="button" id="refreshBtn">Refresh</button>
+</header>
+
+<div class="controls">
+  <form id="quoteForm" class="search-row">
+    <input id="symInput" type="text" list="inTickers" placeholder="Lookup Nifty 50 (e.g. RELIANCE, TCS, HDFCBANK)" autocomplete="off" spellcheck="false">
+    <datalist id="inTickers"></datalist>
+    <button type="submit" class="suggested">→</button>
+  </form>
+</div>
+
+<section id="quoteBox" class="panel" style="display:none;margin-top:8px" aria-live="polite"></section>
+<p id="status" class="dim status-msg">Loading stock prices…</p>
+<div id="stock-grid" class="grid"></div>
+
+<script>
+const INDIA_JSON=location.protocol==='file:'?'india-stocks.json':'/Tools/india-stocks.json';
+const LABEL='India (NSE) • Nifty 50';
+const $=id=>document.getElementById(id);
+let indiaStocks=[];
+let snapshotTime='';
+let reqId=0;
+
+const isInr=c=>String(c||'').toUpperCase()==='INR';
+
+const formatPrice=(n,currency='')=>{
+  if(n===null||n===undefined||n==='')return'—';
+  const v=Number(n);
+  if(!Number.isFinite(v))return'—';
+  const decimals=v!==0&&Math.abs(v)<1?4:2;
+  const locale=isInr(currency)?'en-IN':'en-US';
+  const prefix=isInr(currency)?'₹':'';
+  return`${prefix}${v.toLocaleString(locale,{minimumFractionDigits:decimals,maximumFractionDigits:decimals})}`;
+};
+
+const formatSignedPrice=(n,currency='')=>{
+  if(n===null||n===undefined||n==='')return'—';
+  const v=Number(n);
+  if(!Number.isFinite(v))return'—';
+  const sign=v>0?'+':v<0?'-':'';
+  return`${sign}${formatPrice(Math.abs(v),currency)}`;
+};
+
+const formatPct=n=>{
+  const v=Number(n??0);
+  if(!Number.isFinite(v))return'0.00%';
+  return`${v>0?'+':''}${v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}%`;
+};
+
+const formatMarketCap=(n,currency='')=>{
+  if(n===null||n===undefined||n==='')return'—';
+  const v=Number(n);
+  if(!Number.isFinite(v))return'—';
+  if(isInr(currency)&&Math.abs(v)>=1e7){
+    return`₹${(v/1e7).toLocaleString('en-IN',{maximumFractionDigits:0})} Cr`;
+  }
+  return v.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
+};
+
+const formatVolume=n=>{
+  if(n===null||n===undefined||n==='')return'—';
+  const v=Number(n);
+  if(!Number.isFinite(v))return'—';
+  return v.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
+};
+
+const formatDateTime=iso=>{
+  if(!iso)return'';
+  const d=new Date(iso);
+  return Number.isNaN(d.getTime())?'':d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+};
+
+const setStatus=(msg,isError=false)=>{
+  const el=$('status');
+  el.textContent=msg;
+  el.classList.toggle('destructive',isError);
+};
+
+async function fetchJson(url,init){
+  const res=await fetch(url,init);
+  const text=await res.text();
+  let data=null;
+  try{data=text?JSON.parse(text):null;}catch{}
+  if(!res.ok){
+    const msg=data?.['Error Message']||data?.message||(text&&text.length<200?text.trim():'')||`HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  if(data&&!Array.isArray(data)&&data['Error Message']){
+    throw new Error(data['Error Message']);
+  }
+  return data;
+}
+
+function populateIndiaDatalist(list){
+  const dl=$('inTickers');
+  dl.innerHTML='';
+  list.forEach(s=>{
+    const opt=document.createElement('option');
+    opt.value=s.symbol;
+    opt.label=s.name||'';
+    dl.appendChild(opt);
+  });
+}
+
+function findIndiaStock(query){
+  const q=query.trim().toUpperCase();
+  if(!q||!indiaStocks.length)return null;
+  const base=q.replace(/\.(NS|BO)$/,'');
+  return(
+    indiaStocks.find(s=>s.symbol.toUpperCase()===q)||
+    indiaStocks.find(s=>s.symbol.toUpperCase()===`${base}.NS`)||
+    indiaStocks.find(s=>s.name&&s.name.toUpperCase().includes(q))||
+    null
+  );
+}
+
+function renderStocks(data,interactive=false){
+  const grid=$('stock-grid');
+  grid.innerHTML='';
+  data.forEach(stock=>{
+    const pct=Number(stock.changesPercentage??stock.changePercentage??0);
+    const chgVal=Number(stock.change??0);
+    const cls=pct>0?'positive':pct<0?'negative':'zero';
+    const curr=stock.currency||'';
+
+    const card=document.createElement(interactive?'button':'div');
+    card.className='card';
+    if(interactive){
+      card.type='button';
+      card.onclick=()=>{
+        renderQuote(stock,true);
+        $('quoteBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+      };
+    }
+
+    const symRow=document.createElement('div');
+    symRow.className='sym-row';
+    const sym=document.createElement('span');
+    sym.className='sym mono';
+    sym.textContent=stock.symbol||'—';
+    const exch=document.createElement('span');
+    exch.className='exch';
+    exch.textContent=stock.exchange||'';
+    symRow.append(sym,exch);
+
+    const name=document.createElement('div');
+    name.className='name';
+    name.textContent=stock.name||stock.companyName||'';
+    name.title=name.textContent;
+
+    const price=document.createElement('div');
+    price.className='price mono';
+    price.textContent=formatPrice(stock.price,curr);
+
+    const chg=document.createElement('div');
+    chg.className=`chg mono ${cls}`;
+    chg.textContent=`${formatSignedPrice(chgVal,curr)} (${formatPct(pct)})`;
+
+    card.append(symRow,name,price,chg);
+    grid.appendChild(card);
+  });
+}
+
+function renderQuote(q,hasIndiaSheet=false){
+  const box=$('quoteBox');
+  box.innerHTML='';
+  const curr=q.currency||'';
+  const pct=Number(q.changePercentage??q.changesPercentage??0);
+  const chgVal=Number(q.change??0);
+  const cls=pct>0?'positive':pct<0?'negative':'zero';
+
+  const head=document.createElement('div');
+  head.className='quote-head';
+
+  const titleWrap=document.createElement('div');
+  const title=document.createElement('div');
+  title.className='sym mono';
+  title.style.fontSize='1.15em';
+  title.textContent=`${q.symbol||'—'}${q.exchange?` · ${q.exchange}`:''}`;
+  const sub=document.createElement('div');
+  sub.className='dim';
+  sub.textContent=q.name||'';
+  titleWrap.append(title,sub);
+
+  const actions=document.createElement('div');
+  actions.className='quote-actions';
+  if(hasIndiaSheet||isInr(curr)){
+    const bsLink=document.createElement('a');
+    bsLink.className='button quote-btn suggested';
+    const bsBase=location.protocol==='file:'?'balance-sheet.html':'/Tools/balance-sheet';
+    bsLink.href=`${bsBase}?symbol=${encodeURIComponent(q.symbol)}&from=stoks`;
+    bsLink.textContent='Balance sheet →';
+    actions.appendChild(bsLink);
+  }
+  const closeBtn=document.createElement('button');
+  closeBtn.type='button';
+  closeBtn.className='quote-btn';
+  closeBtn.textContent='Close';
+  closeBtn.onclick=()=>{box.style.display='none';};
+  actions.appendChild(closeBtn);
+  head.append(titleWrap,actions);
+
+  const priceRow=document.createElement('div');
+  priceRow.style.display='flex';
+  priceRow.style.alignItems='baseline';
+  priceRow.style.flexWrap='wrap';
+  priceRow.style.gap='10px';
+  const price=document.createElement('strong');
+  price.className='mono';
+  price.style.fontSize='1.45em';
+  price.textContent=formatPrice(q.price,curr);
+  const chg=document.createElement('span');
+  chg.className=`chg mono ${cls}`;
+  chg.textContent=`${formatSignedPrice(chgVal,curr)} (${formatPct(pct)})`;
+  priceRow.append(price,chg);
+
+  const stats=document.createElement('div');
+  stats.className='quote-stats';
+  const fields=[
+    ['Open',formatPrice(q.open,curr)],
+    ['Prev Close',formatPrice(q.previousClose,curr)],
+    ['Day Range',`${formatPrice(q.dayLow,curr)} – ${formatPrice(q.dayHigh,curr)}`],
+    ['52W Range',`${formatPrice(q.yearLow,curr)} – ${formatPrice(q.yearHigh,curr)}`],
+    ['Volume',formatVolume(q.volume)],
+    [isInr(curr)?'Est. Market Cap':'Market Cap',formatMarketCap(q.marketCap,curr)]
+  ];
+  fields.forEach(([label,value])=>{
+    const item=document.createElement('div');
+    const lbl=document.createElement('div');
+    lbl.className='stat-label';
+    lbl.textContent=label;
+    const val=document.createElement('div');
+    val.className='mono';
+    val.textContent=value;
+    item.append(lbl,val);
+    stats.appendChild(item);
+  });
+
+  box.append(head,priceRow,stats);
+  box.style.display='block';
+}
+
+async function ensureIndiaLoaded(force=false){
+  if(!force&&indiaStocks.length)return indiaStocks;
+  const data=await fetchJson(INDIA_JSON,force?{cache:'no-cache'}:undefined);
+  if(!Array.isArray(data?.stocks)||!data.stocks.length){
+    throw new Error('No Indian stock snapshot data available.');
+  }
+  indiaStocks=data.stocks;
+  snapshotTime=formatDateTime(data.updatedAt)||new Date().toLocaleTimeString();
+  populateIndiaDatalist(indiaStocks);
+  return indiaStocks;
+}
+
+const snapshotStatus=()=>`${LABEL} • Snapshot ${snapshotTime} • Showing ${indiaStocks.length} stocks`;
+
+async function loadStocks(force=false){
+  const id=++reqId;
+  $('refreshBtn').disabled=true;
+  setStatus(`Loading ${LABEL.toLowerCase()}…`);
+  try{
+    const list=await ensureIndiaLoaded(force);
+    if(id===reqId){
+      renderStocks(list,true);
+      setStatus(snapshotStatus());
+    }
+  }catch(err){
+    if(id===reqId){
+      $('stock-grid').innerHTML='';
+      setStatus(err.message||'Failed to load stock prices.',true);
+    }
+  }finally{
+    if(id===reqId){
+      $('refreshBtn').disabled=false;
+    }
+  }
+}
+
+$('quoteForm').onsubmit=async e=>{
+  e.preventDefault();
+  const raw=$('symInput').value.trim();
+  if(!raw)return;
+  const sym=raw.toUpperCase();
+  $('quoteBox').style.display='none';
+
+  try{await ensureIndiaLoaded(false);}catch{}
+  const localMatch=findIndiaStock(raw);
+  if(localMatch){
+    renderQuote(localMatch,true);
+    setStatus(snapshotStatus());
+    return;
+  }
+
+  setStatus(`No Nifty 50 snapshot found for "${sym}".`,true);
+};
+
+$('refreshBtn').onclick=()=>loadStocks(true);
+loadStocks();
+</script>
+</body>
+</html>

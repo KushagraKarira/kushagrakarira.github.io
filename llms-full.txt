@@ -1,0 +1,635 @@
+# Kushagra Karira — Full Text
+
+> Personal website, writing archive, and offline-first browser tools by Kushagra Karira (Developer, Designer & MBA).
+
+This file provides a single-file Markdown version of `https://kushagrakarira.com` for LLM consumption (compact index: `https://kushagrakarira.com/llms.txt`).
+
+## Architecture & Hosting
+
+- Static HTML/CSS/JS deployed via GitHub Pages at `https://kushagrakarira.com`.
+- Offline-capable Progressive Web App (`service-worker.js`, network-first for HTML/assets/JSON, cache-first for `/vendor/`) and Tauri v2 desktop releases (Windows `.exe` and Linux `.AppImage`).
+- Self-hosted variable `Inter` font (`vendor/fonts/inter-latin.woff2` and `inter-latin-ext.woff2`, including `₹` U+20B9) and local JS libraries in `/vendor/` (`pdf-lib`, `pdf.js`, `pdf.worker`, `marked`, `dompurify`, `qrcode-generator`).
+- Automated GitHub Actions snapshots: Indian Nifty 50 quotes & balance sheets (`india-stocks.yml`), weekday USD-base FX rates (`fx-rates.yml`), and pinned METAR/TAF reports for 21 airports (`metar.yml`).
+- Only `Tools/home` still makes live client-side weather/AQI/geocoding calls to Open-Meteo (no Google Fonts, CDN JS, Frankfurter, FMP, GPS/BigDataCloud, or direct browser `aviationweather.gov` requests).
+
+---
+
+## About
+
+Source: https://kushagrakarira.com/about
+
+I can write that I am a developer, designer, entrepreneur, mentor, author, poet like a normal person, but I am who I am. And I don't want to limit myself to an identity or grow out on someone else's expectations or association of words, so simply I am Kushagra Karira, the only one.
+
+About the website: it is under 1 MB total, deployed as static HTML/CSS/JS via GitHub Pages behind Cloudflare's CDN and Hosting (with companion services hosted on a Raspberry Pi).
+
+As for the specifics, since i was hand-coding it in GNOME Builder on Debian Testing, it draws on GNOME HIG elements, and the typeface is Inter. And thanks to my lovely brother Saransh for being my motivation for developing this website.
+
+The complete package is available to download as a webapp, fetches online first and updates unexpirable cache for offline use if you ever need to use the MD2PDF or PDF Studio. Just download as webapp. for issues with Firefox and Chrome on desktop it is also available as a .exe and .AppImage
+
+Disclaimer, the tools are made with AI agents and use external libraries that are packaged with the app.
+
+---
+
+## Tools
+
+Hub: https://kushagrakarira.com/Tools
+
+### Dashboard (`https://kushagrakarira.com/Tools/home`)
+High-density second-monitor dashboard featuring a live clock, solar/lunar astronomy (sunrise, sunset, solar noon, civil twilight, sun altitude, moon phase), ISO-week mini calendar, official METAR/TAF observations from `Tools/metar.json` (21 pinned airports) with Open-Meteo 4-day weather/AQI/simulated METAR fallback, airport lookup across 7,864 ICAO/IATA entries (`Tools/icao.csv`), 3×2 world clocks, FX → INR strip and quick calculator (`Tools/fx-rates.json`), Pomodoro timer with daily count, pinned countdown target, inline tasks, workspace backup/restore, and scratchpad with one-click send to MD2PDF.
+
+### MD2PDF (`https://kushagrakarira.com/Tools/MD`)
+Client-side Markdown editor (`marked` + `DOMPurify`) with YAML frontmatter, multi-draft local storage, synced split preview, formatting bar, outline, find/replace, HTML/Markdown export, and crisp selectable Vector PDF export via `window.print()`.
+
+### PDF Studio (`https://kushagrakarira.com/Tools/PDF`)
+Local browser-based PDF toolkit (`pdf-lib` + `pdf.js` with local worker) to merge, split, reorder, rotate, compress, watermark, and edit PDF files without uploading them.
+
+### ChatLinker (`https://kushagrakarira.com/Tools/ChatLinker`)
+Opens WhatsApp click-to-chat links (`https://wa.me/...`) without saving phone numbers to contacts.
+
+### Stock Prices (`https://kushagrakarira.com/Tools/stoks`)
+Indian Nifty 50 (NSE) stock price snapshots (`Tools/india-stocks.json`) with autocomplete search, clickable cards, detailed quote panel, and deep links to Balance Sheet.
+
+### Balance Sheet (`https://kushagrakarira.com/Tools/balance-sheet`)
+Indian Nifty 50 (NSE) company balance sheet snapshot lookup (`Tools/india-balance-sheets.json`) with autocomplete and `?symbol=...&from=stoks` deep-link support.
+
+### New Companies (`https://kushagrakarira.com/Tools/new`)
+Searchable viewer for an Indian new companies dataset (`Tools/data.csv.gz`), inflated client-side via `DecompressionStream`.
+
+### Exchange Rates (`https://kushagrakarira.com/Tools/moni`)
+Interactive multi-currency conversion chain matrix backed by `Tools/fx-rates.json`.
+
+### UPI QR Code Generator (`https://kushagrakarira.com/Tools/UPI`)
+Generates plain, crisp 300×300 `upi://pay` QR codes locally (`vendor/qrcode.min.js`, UTF-8 byte mode, ECC H) with optional payee name, amount, currency (INR, BTN, MUR, NPR, SGD, LKR, AED), notes, PNG download, and Web Share.
+
+## Public Data Snapshots
+
+- `https://kushagrakarira.com/Tools/fx-rates.json` — Weekday USD-base FX rates snapshot (Frankfurter via GitHub Actions).
+- `https://kushagrakarira.com/Tools/metar.json` — Official METAR/TAF JSON for 21 pinned airports (aviationweather.gov via GitHub Actions, every 3h).
+- `https://kushagrakarira.com/Tools/india-stocks.json` — Weekday NSE Nifty 50 stock price snapshot.
+- `https://kushagrakarira.com/Tools/india-balance-sheets.json` — Scheduled NSE Nifty 50 balance sheet snapshot.
+- `https://kushagrakarira.com/Tools/icao.csv` — 7,864 ICAO/IATA airports with coordinates.
+
+---
+
+## Gallery
+
+Source: https://kushagrakarira.com/Gallery
+
+Graphic design and vector artwork:
+
+- [Star](https://kushagrakarira.com/images/gallery/001.svg)
+- [X](https://kushagrakarira.com/images/gallery/002.svg)
+- [Flower Pot](https://kushagrakarira.com/images/gallery/003.svg)
+- [TWO](https://kushagrakarira.com/images/gallery/004.svg)
+- [Artwork](https://kushagrakarira.com/images/gallery/005.svg)
+- [New World](https://kushagrakarira.com/images/gallery/006.svg)
+- [Butterfly](https://kushagrakarira.com/images/gallery/007.svg)
+- [Sunflower](https://kushagrakarira.com/images/gallery/008.svg)
+- [Tomatoes](https://kushagrakarira.com/images/gallery/009.svg)
+- [Two Lovers](https://kushagrakarira.com/images/gallery/010.svg)
+- [Deja View](https://kushagrakarira.com/images/gallery/DejaView.svg)
+- [Marked](https://kushagrakarira.com/images/gallery/Marked.svg)
+
+---
+
+## Writing & Poems
+
+Index: https://kushagrakarira.com/Blog
+
+### Introduction
+
+#### Hello World !!
+
+Source: https://kushagrakarira.com/Blog/Hello
+
+Hi, this is my first blog and hopefully these will continue, if not Fork it. My initial blogs were on Webs then WordPress then Medium and how here.
+
+It is just supposed to be my views on topics of the world which may or may not be accurate or may not reflect the views of my future self or may change with time and without a warning or tag, in than case use the way-back machine before taking schizo meds and blaming it on the worldliness or the Mandela effect
+
+and if you feel the alignment is off for a design genius like me look at the source of this website, i'm making it in raw HTML template that pulls CSS (colors and fonts) from an external common file, BTW the header is now injected dynamically via a shared header.js script so it stays updated across every page
+
+**Update : 29/12/2022**
+
+Since, i had limited entries of my own and didn't want a 'Story of my Life', so i'm consulting OpenAI for my blogs, the upcoming ones will be
+
+1. Starting a garden: Tips for beginners
+2. Stress relief: Strategies for beating anxiety
+3. Working from home: How to be productive and stay organized
+4. Exercising with a twist: Creative ways to stay fit
+5. Financial survival: Saving and investing
+6. Eco friendly living: Simple ways to reduce your impact on the planet
+7. Learning mindfulness: Techniques to foster peace and joy
+8. Exploring the outdoors: Going on hikes and camping trips
+9. Cooking with a purpose: Healthy, delicious recipes for every day
+10. DIY projects: Crafting or renovating on a budget
+
+### Stories
+
+#### The Store Run by Ghost
+
+Source: https://kushagrakarira.com/Blog/CityTale1
+
+##### ::: Nothing is real :::
+
+For years, the residents of an unnamed town lived knowing something nobody would believe, that on a busy street a particular electronics repair store is run by a ghost, not an easy conclusion for them to make but the store would open by the first rays of the sun and close by the sunset and while the store functioned completely with taking in broken electronics placed in front by the residents of the city and collect them the next day in the store, as nobody had seen the owner, nothing more than apparition of the old man.
+
+The urban legend that floated said that the man opened the store after his wife died by some unknown disease and after suggestion from his relatives he had set up the store to keep his mind busy but not long after when in a foggy cold winter morning when he was opening his store he saw a child crossing the road all by himself when a school bus was coming and in an attempt trying to save a child he crashed into the bus and bled to death. It is said that he had been given a second chance in life.
+
+When the sun set, the store would not light up and the shutter would go close after which strange noises could be heard coming from the store. Nobody dared to go inside, everyone knew that it was the ghost working inside and helping out wherever he can.
+
+The people of the town were grateful and welcoming for the good man's spirit, and as a way to show their appreciation and tribute, they often brought gifts along with their broken electronics to leave in front of the store.
+
+The locals relish the story of the kindhearted man who continues to haunt the store and devote himself to repairing electronics despite being in the afterlife. His story provides an excellent reminder to all generations of the power of kindness and devotion.
+
+> **Author notes:** Cannot agree or disagree on the story, it was another one of my weird dreams i happen to remember where i walked on that street and i was surprised to see an empty store with glass door and wooden frame and on the inside was a shelf on the right side of the entrance and there were some TV in good conditions along with a radio with its speaker hanging out placed and just in the front of door was an L shaped table with an open TV set and shelf but while i stood trying to look inside the store, i noticed the people around all looking at me so unsure i walked along and later when i met some localities at dinner and narrated the incident the legend was the response.
+
+#### What is Truth ?
+
+Source: https://kushagrakarira.com/Blog/CityTale2
+
+##### ::: A beginning in series of dreams :::
+
+Years ago, a family of three - a father, mother, and daughter - lived in a small house above their shop. All the members helped with the running of the shop.
+
+One day, an old classmate of the daughter's - who was a regular customer - came into the shop looking for something. When he found it empty, he went to the house to notify them. Just then, the father, who had been working on the roof of the shop, was startled to see the boy and fell, hitting his head. The father slipped into a coma and died soon after due to medical complications.
+
+The boy attended the funeral, and the mother realized that he knew what had happened. She asked the boy to take a safe and keep it with him, warning him never to open or even look inside it. He remained a regular customer, and often visited the family to help with tasks.
+
+Years passed, and the daughter still did not know the truth of her father's death. She blamed the boy and angrily questioned him. Even her mother, usually the calmer of the two, could not help but ask the boy to bring the safe and, if he chose, to open it and see what was inside.
+
+The boy comes with the safe and the family has gathered around her. As the father's will was read, it mentioned the safe and that it should only be opened after the girl turns 18. Everyone is in disbelief and the girl finally understands that this was a present from her father that was to remain unopened until she could handle and understand the contents for herself.
+
+Everyone cheered her and the girl thanked the boy for being so loyal to her father and holding on to the safe for so many years. She then opened the safe unsure of what to expect and found a set of journals and letters written to her by her father. Through his stories, she experienced her father's love and devotion to her still, as if he was still with them.
+
+The family all weeped with their newfound appreciation and never-ending love and vowed to pass down this tale to generations to come. The boy had achieved the impossible: he had helped her connect with her deceased father.
+
+The girl spent the days that followed pouring over the contents of the safe, learning about the father she never got to know. She found stories of his childhood and stories of his life with her mother. There were moments of joy and moments of sorrow. The girl was filled with emotions she had never experienced before and was able to construct a clear image of who he was.
+
+The girl discovered that these journals and letters were her father's unfinished wishes that he wanted to pass on to her. The girl was overwhelmed with the realization that her father’s dreams were now part of her own.
+
+In the following weeks and months, the girl allowed herself to dream. She was determined to fulfill her father's wishes, no matter what it took. She found a passion for the shop that her father had left behind and worked harder than ever to ensure it remained open and successful.
+
+With the help of the boy and her mother, the girl achieved the impossible: she was able to turn her father's dreams into reality. The daughter's shop became a symbol of a father's love and devotion that lingered even after his passing. Every day, the daughter reminded herself of why she was working so hard and what it meant to make her late father proud.
+
+#### Atlas
+
+Source: https://kushagrakarira.com/Blog/Atlas
+
+##### ::: 000 :::
+
+The story is half truth and half fiction to keep the audience engaged and tell story about a living legend.
+
+It was the first year of college, a month into the program and a student comes in, a new face and if anime ( or Haruhi Suzumiya ) has taught me anything i'd be guessing an alien, esper or time traveller.
+
+But i was too old for such fantasies, until the student asked if i was an alien, esper or time traveller but peeking at my TPDD log, i looked away.
+
+A few months in and the transfer student is actually talking to someone, i tried to take a closer look and from her ears i could tell that she was from the goddess clan but in a college full of people from the devil clan and goblins, i ignored at first but then i noticed that she had a world stone earring which is only worn by the royal family in the goddess clan. With sympathy and trying to not show that i truly knew her identity i walked towards them and the goddess instantly noticed me with a 'I knew you'd come' this made me think if she really knew who i was but to fully understand her i had to agree to the friends pact, which i did.
+
+And after placing the seal on me she agreed to tell me her story and it was that she had lost her memory and started living with a human family. I had to do something to bring her memory back, i found another traveller and asked if he could tell the princess the real story but he denied that claiming that he has been ordered by the time police to keep the transfer student under strict surveillance.
+
+About 9 months later a deadly pandemic took over the earth, i suspected the transfer student was behind it but soon it became clear that the captured witch was behind it. But she wasn't alone.
+
+I needed more help, thus the friendship pact was then extended to the transfer student and the traveller while i went north to bring in additional forces to fight this pandemic, another guest was waiting for me at home.
+
+He seemed very familiar and a traveller if i had to guess but he was using something far more advanced than the TPDD, it was the TPRD which was still in testing 40 years later.
+
+This guest didn't tell much but his friends pact and we shared a similar list while his was bigger, and it was when he disappeared after i found another witch.
+
+It was then that i realised that i am the one who develops the Synchronous TPDD ( the current standard issue ) in the year 2034, that probably landed me in the team developing the TPRD in the future but looking at its failures i probably decided to go back and improve the platform the TPDD is based on.
+
+#### Gods Within
+
+Source: https://kushagrakarira.com/Blog/Gods
+
+As above, so below; as below, so above; as within, so without.
+
+God, a being with infinite capability who can do anything. Sounded fascinating to me as a child. Soon i found that this being is not impossible, then we became friends. and slowly we learned about each other, we weren't that different after all.
+
+Let me explain, the mahavakyas of the Upanishads. 'You are that', 'I am absolute', and now the fact that they are the most misunderstood truths. A good analogy to explain it is imagine the atman to be like a droplet of water in a ocean. Yes, you possess the code to the entire ocean, you are a part of the ocean but you are not the ocean.
+
+Now, storytime. Ever since my encounters with the one, there has been a constant joke running that is like a game of hide and seek. and we have found each other. There have been two interesting events - one was at dwarka, where i happen to meet a couple, not sure how but they were pretty nice people and we went along well, celebrated a birthday and all then next day i was booking my return trip and they helped along to guide me. Decided to board from a nearby city, and the situation had me that i booked a hotel, took a shower and visited the dwarka temple (never had the plan to) they disappeared after the plan was locked in. Then what i walked into the temple as a guest
+
+> **Editor note:** temples have been particularly weird, even as a non believer - temples is where i found friends, not just any but those who made the final edit in the story of my life. a temple is what i built in Cs world and saw it wrecked and again attempted to restore it.
+
+#### Book of Powers
+
+Source: https://kushagrakarira.com/Blog/Truth
+
+###### If you understand this, you can control reality
+
+The name 'Book of Powers' was the name i chose for my first blog more than 10 years ago and i have been searching for the great secret much earlier almost as early as when i understood the concept of death.
+
+Luckily the truth, that many call the ultimate truth or the path to salvation is a very simple concept and in essence is Tat Tvam Asi (तत् त्वम् असि) -> 'You are it'
+
+This is all, there is nothing else ! the observer and the observed are the same and if you need more explanation just try to bring it closer to you much like how you bring berries closer to eat and the berries be becomes a part of you let the truth become a part of you.
+
+Another thing to keep in mind is that there are no absolutes, and saying it simply your life has no purpose, no meaning, there is nothing to hold onto, the people closest to you are close because you believe them to be and anything can be true as long as you believe in it, this may be the principle of Mentalism but not making any claims.
+
+There is a lot to learn, the world may not be as 'real' as you might have been taught to, pain might seem the closest thing to being real but it is an illusion as well. On the flip side if you choose a path for yourself and look for something the universe will create infinite layers to keep you from reaching its edge.
+
+### Thoughts
+
+#### The Future of Internet
+
+Source: https://kushagrakarira.com/Blog/Internet
+
+I was not there to experience the early days of the internet but a pretty early user, around 2005 we used to have a dial-up at my dad's office and the internet in those days was a pretty rare thing in my city
+
+Then we moved on to CDMA dongle, back to dial up, DTH and finally to fiber; I've been here long enough to know the past and see it evolving and it's not good.
+
+My biggest concern is the control big tech have on it, but their revenue model mostly revolves around ADS; That is where we attack first, if you use a desktop/laptop download the [UBlock](https://ublock.org/en) extension and on androids "To change the DNS, go to Settings > Network and Internet > Advanced > Private DNS. Choose the option Private DNS Provider Hostname, and enter "dns.adguard.com" or "us.adhole.org", and hit Save. That's it. You'll no longer see any in-app ad banners, nor any advertisements on web browsers." [[XDA](https://www.xda-developers.com/block-ads-on-android/)]
+
+Next step is to avoid data collection, first step would be to move to Firefox or Epiphany then replace the big tech services with close replacements like [Mastodon](https://joinmastodon.org/) to replace Meta and Twitter. or Gmail with your own IMAP/SMTP (I can provide an email on my domain on a no-profit-no-loss basis) but still there are things like Youtube, Google Search that cannot be easily replaced without downgrading productivity
+
+> ToDo: add a table for recommended replacement
+
+For what i am doing, i promise to keep this website (*.kushagrakarira.com) free of AdWare and Tracking while keeping it open-source on a no-derivative basis
+
+#### The Overview Effect
+
+Source: https://kushagrakarira.com/Blog/Overview
+
+##### ::: A responsibility to share :::
+
+The Overview effect is the feeling of awe when a person in space looks at earth and goes 'Oh! everything i ever knew and everything that mattered to me is so small'
+
+and i had a similar experience, not in space ( hope i get that in this lifetime ) but while looking at a data breach, all the 'metadata' the companies are storing about us. To put that into perspective there are people who identify as their data and the same data is out in the open to anyone who can understand english and can think.
+
+So, after looking at the details all of them are logged which include the worst things you can think of, the rolling factor that this wasn't even a big tech just a small store. But what is did to me other than giving a fear and paranoia is the awe that everyone i know is nothing more than a line in a pendrive somewhere.
+
+> Idea is not to make my readers feel sad, i love them; the idea is to remove the dependency practice good privacy and do things that cannot be logged into some machine. Like going out with friends on a walk or staring at the night starts - things that define you things in your heart that nothing can ever steal from you.
+
+### Guides
+
+#### Packing for Travel
+
+Source: https://kushagrakarira.com/Blog/Packing
+
+**Updated: November 2024 (and a SHTF Go-Bag)**
+
+This is not a done deal, its being upgraded, so far it has worked in 30+ cities and tempratures 2-50 degree C, not accounting for rain. This is more of a 'essentials'/ problem solver, and not sustainable by design
+
+I'm also assuming that there is infinite budget, focus is on durability, reliability and repairability
+
+You may add or delete items based on your preference and choices
+
+- 50L Backpack
+  - Sunglasses
+  - Multitool with pliers
+  - Piezo Jet Lighter
+  - Headlamp
+  - Headwear//
+  - Compression Cube
+    - Top
+    - Bottom
+    - Socks & Gloves
+  - Carabiners and Nylon Webbing
+  - Petrolium Jelly and Cotton
+  - Something to eat and eat with and water
+  - Technology
+    - Spare Phone with Sim
+    - Handheld Radio (Optional) to 466MHz and 150MHz
+    - Ability to Charge and Charging Cable
+    - Backup Power
+    - Spare Batteries
+    - Adaptors/ Connectors
+  - Medicine/ Toiletry
+    - Found toileteries from Hotels
+    - Tape
+    - Cotton
+    - Petrolium Jelly
+    - Paracetamol
+    - Amoxycilin
+    - Aspirin
+    - Ibuprofen
+
+Just be aware of your surroundings and bring the multitool to belt if security is low, bring the radio to belt if in remote area with no cell
+
+For any suggestion, email [blog+packing@kushagrakarira.com](mailto:blog+packing@kushagrakarira.com)
+
+Last Updated: 09 January, 2023
+
+#### Travel
+
+Source: https://kushagrakarira.com/Blog/Travel
+
+##### ::: 000 :::
+
+This is inspired by a talk i had at one of the Traveller's meet by Couch Surfing Ahmedabad group.
+
+The idea is that everyone wants to travel and explore new places, foods and people. But most don't because of costs involved not just financial cost but peace of mind or security as well.
+
+And if you are just someone who needs packing advice, i have a [guide](https://kushagrakarira.com/Blog/Packing) for that, this one is when you actually step out of the home.
+
+You'll look for Food, Shelter, Transport, Misc..
+
+Food is pretty simple, carry a bit with you and use it for barter.
+
+For shelter, nothing could be better for someone on a budget than the CouchSurfing platform, the tricks are for another blog, but if it fails you can always look for hostels or go full rogue.
+
+Transport, is a bit complicated one and depends on personal preferences but in general if you look like a decent person on the right side of road with clear sign you are pretty good for hitchhiking.
+
+Misc is anything you'd want to bring home.
+
+#### Starting a garden: Tips for beginners
+
+Source: https://kushagrakarira.com/Blog/Garden
+
+1.
+
+**Choose the Right Plants:**
+Not all plants are suited for beginning gardeners. Choose hardy plants that grow well in your area and be sure to read the instructions for each type of plant so you can give them the right amount of water, fertilizer, and care.
+
+2.
+
+**Start with the Right Type of Soil:**
+Before planting anything in your garden, make sure you use the right type of soil. Different types of vegetables, flowers, and herbs need specific types of soil to grow.
+
+3.
+
+**Find the Right Spot:**
+Find a spot that gets the right amount of sunlight and make sure the soil is well draining. Also consider if you'll need to protect your plants from any kind of wind or animal damage.
+
+4.
+
+**Prep the Ground:**
+Before planting, get rid of any weeds, aerate the soil, and add any necessary amendments like manure or fertilizer. This helps ensure that your plants get off to a healthy start.
+
+5.
+
+**Water Regularly:**
+Make sure you give your plants the right amount of water for their growing needs. Also, water at the right time of day as some plants may require morning or evening watering.
+
+6.
+
+**Mulch Your Garden:**
+Mulching helps to insulate and protect the soil, and can help to retain moisture and suppress weed growth.
+
+7.
+
+**Harvest Seasonally:**
+Pay close attention to when you should be harvesting different types of produce. Some vegetables and fruits may need to be harvested a bit before they're ripe, while other plants may require picking some fruits or vegetables while they're still immature.
+
+8.
+
+**Weed Whenever Necessary:**
+Weeds can quickly take over a garden if they're not tended to. Make sure to pull out any weeds that appear—a bit of regular maintenance will help protect your garden from potential weeds.
+
+For any suggestion, email [blog+gardening@kushagrakarira.com](mailto:blog+gardening@kushagrakarira.com)
+
+Last Updated: 24 January, 2022
+
+#### Stress relief: Strategies for beating anxiety
+
+Source: https://kushagrakarira.com/Blog/DStress
+
+When life starts to feel overwhelming, it's important to remember that stress relief is available to you! Stress can be caused by things like work, school, relationships, and even hobbies, and it's essential that everyone takes steps to manage their stress. Here are some tips to help you achieve stress relief.
+
+1.
+
+**Exercise:**
+Exercise is one of the best ways to relieve stress. Regular physical activity releases endorphins, which are the body's natural feel-good chemicals. A bit of light exercise at the end of the day can go a long way towards managing stress.
+
+2.
+
+**Talk to Someone:**
+Sometimes the best way to deal with stress is to talk to someone about it. Talk with a friend, family member, professional, or even a stranger if that's what it takes. You don't have to carry the burden of stress alone.
+
+3.
+
+**Unplug:**
+Take some time to be "unplugged" from technology and other stressors. Disconnect for an hour each day and do something that helps you relax. This could mean reading a book, going for a walk in nature, listening to calming music, or just sitting in silence.
+
+4.
+
+**Meditation:**
+When we're stressed, our minds are racing, which can make it hard to find a sense of calm. Meditation helps to quiet the mind, bringing clarity and peace. Try doing a few minutes of meditation every day to help keep stress levels in check.
+
+5.
+
+**Seek Professional Help:**
+If you find yourself overwhelmed with stress, it may be time to seek professional help. A therapist or counselor can provide you with the tools and strategies you need to better manage stress and take care of yourself.
+
+In today's world, stress is common, but it doesn't have to get the best of you. By taking the time to practice these stress-relieving activities, you can bring a sense of calm and well-being into your life.
+
+### Poems
+
+#### Once again in eternity
+
+Source: https://kushagrakarira.com/Blog/OnceAainInEternity
+
+Once again,
+I find myself calling your name,
+
+Once again,
+I let my heart take over my mind,
+
+Once again,
+I get absorbed in those eyes like liquid helium,
+
+Once again,
+I see that face in bliss,
+
+Once again,
+I am lost in the silence of your mind,
+
+Once again,
+I see the beginning and the end,
+
+Now, the hearts calling let's walk together,
+share your mind and take my soul,
+the end was made for the beginning to come,
+In this eternity i see we meet,
+Once again
+
+— Kushagra Karira
+
+#### Resurrected
+
+Source: https://kushagrakarira.com/Blog/Resurrected
+
+Another day begins,
+another dream,
+without your smile,
+without your anger,
+
+calling your name,
+only echoes heard,
+looking for you,
+only memories found,
+
+this is your friend,
+following your steps,
+falling to walk,
+picking myself up,
+
+just like you used to,
+drag me to sunshine,
+just like i used to,
+hide my smile in your shadow
+
+where have you gone
+count to three,
+I'll find you free,
+no i can't see,
+
+beyond life's reach,
+beyond dreams,
+in your nightmare,
+I'll find you
+Wait for me
+
+— Kushagra Karira
+
+#### Filling Emptiness
+
+Source: https://kushagrakarira.com/Blog/FillingEmptyness
+
+Day in, day out,
+Listening to your voice,
+The only thing i trust,
+In this nightmare.
+
+Whatever may come,
+We stand together,
+Sharing the pain in half,
+Pleasure in double.
+
+Calling your name,
+when mine can't be heard,
+going through memories,
+only to come back.
+
+Laughing when you said,
+We might not meet again,
+Oh no, this is a crime,
+You won't be forgiven,
+Not even forgotten.
+
+It's all empty now.
+
+— Kushagra Karira
+
+#### Ragnarök's Mercy
+
+Source: https://kushagrakarira.com/Blog/Mercy
+
+Here come the words
+i don't know will fade away
+or remain forever as
+the first part of eternity
+
+back when the silver mage
+forged the wheel of time
+the destiny was written onto it
+whoever lives must die,
+and whoever dead must live
+when the time resets the prophecy will begin,
+one after another you will have the gifts
+of the universe as it takes all away.
+
+with each passing wheel
+you will become what you are not
+to become everything and
+to fade away into nothingness
+to create the law and escape from it,
+to beg for love and cry for its creation
+when nothing else is left
+you will find yourself
+the one that was lost
+while looking for a purpose
+an oath was taken to create
+the world of dreams
+
+the wheel of time belongs to none
+but everyone wants to be a part of it
+the wheel of time is unstoppable
+and so is your will,
+go forge the chariot for this wheel
+and be the one who rides it
+into the cycle of life and death
+till the end of time
+
+— Kushagra Karira
+
+#### One For Truth
+
+Source: https://kushagrakarira.com/Blog/OneForTruth
+
+Falling into darkness,
+Fading into chaos,
+Truth all around,
+As the world becomes one.
+
+We had a purpose,
+To smile and laugh,
+To capture the world in our senses
+To forget and to move forward
+
+We had a dream,
+We had a prayer,
+The shield and the sword,
+The strength and the knowledge
+
+Grant me a wish
+Unravel the truth
+I seek nothing else
+But a journey, never-ending
+
+Imprisoned by my own mind
+Limited by my own strength
+Captured by my own lies
+Stabbed by my own friend
+
+Here comes the gate
+Gate of river Styx
+Follow me to truth
+Pay the promised price
+
+— Kushagra Karira
+
+#### Entangled
+
+Source: https://kushagrakarira.com/Blog/Entangled
+
+Waking up to the chant
+Waking up in your temple
+I've lost myself
+
+Is this the beginning of a life
+Or the end of a dream
+I cannot tell
+
+Is the world a memory
+or a fragment of human desire
+that brought us together
+
+the threads that were created
+entangled forever
+as the fabric of life
+
+fold it, stretch it,
+make it sad, make it happy
+it is limitless and indestructible
+
+the creator and the subject
+brought together
+a meaningless game
+Wake me from this entanglement
+
+— Kushagra Karira
+
+---
+
+## Projects & Contact
+
+- [Project Debloat (Linux)](https://github.com/KushagraKarira/Debloat)
+- [AdminWorks (Windows)](https://github.com/KushagraKarira/AdminWorks/releases/latest/download/AdminWorks.exe)
+- [Calibre.appimage](https://github.com/KushagraKarira/calibre-appimage/releases/latest)
+- [Offline App Releases (Tauri v2)](https://github.com/KushagraKarira/kushagrakarira.github.io/releases/latest)
+- Email: `admin@kushagrakarira.com`
+- GitHub: https://github.com/kushagrakarira
+- Mastodon: https://mastodon.social/@kushagrakarira
+- Calendar: https://cal.com/kushagra
+- PGP Key: https://kushagrakarira.com/root/KushagraKarira.asc (fingerprint `1F03DAF93C576E12`)
+- Sitemap: https://kushagrakarira.com/sitemap.xml

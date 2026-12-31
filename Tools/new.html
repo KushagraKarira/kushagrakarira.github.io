@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Companies — Kushagra Karira</title>
+<meta name="description" content="Searchable Indian new companies dataset viewer.">
+<meta name="author" content="Kushagra Karira">
+<meta name="theme-color" content="#3584e4">
+<link rel="canonical" href="https://kushagrakarira.com/Tools/new">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kushagra Karira">
+<meta property="og:title" content="New Companies — Kushagra Karira">
+<meta property="og:description" content="Searchable Indian new companies dataset viewer.">
+<meta property="og:url" content="https://kushagrakarira.com/Tools/new">
+<meta property="og:image" content="https://kushagrakarira.com/images/icon.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../style.css">
+<script src="../header.js" defer></script>
+<style>
+.data-table{font-size:.86em}
+.data-table th,.data-table td{white-space:nowrap}
+#moreBtn{margin-top:8px;text-align:center}
+</style>
+</head>
+<body class="wide">
+<nav class="header" data-site-header></nav>
+<header class="hbar">
+  <a class="button" href="/Tools" aria-label="Back to Tools">←</a>
+  <strong>New Companies</strong>
+  <span id="count" class="dim" style="font-size:.8em">Loading…</span>
+</header>
+
+<input id="filter" class="single" type="search" placeholder="Filter rows (name, CIN, state, city, activity)…">
+<div class="table-wrap"><table id="csvTable" class="data-table"></table></div>
+<button id="moreBtn" class="single" type="button" style="display:none">Show more</button>
+
+<script>
+const PAGE_SIZE=25;
+let headers=[],rows=[],filtered=[],shown=0,loading=true,activeTerm='',lastUiUpdate=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function parseCsvLine(line){
+  const out=[];
+  let cur='',inQuotes=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(inQuotes){
+      if(ch==='"'&&line[i+1]==='"'){cur+='"';i++;}
+      else if(ch==='"')inQuotes=false;
+      else cur+=ch;
+    }else{
+      if(ch==='"')inQuotes=true;
+      else if(ch===','){out.push(cur.trim());cur='';}
+      else cur+=ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function rowMatches(row,term){
+  return !term||row.some(c=>c.toLowerCase().includes(term));
+}
+
+function updateControls(){
+  const suffix=loading?'+ (loading…)':'';
+  $('count').textContent=`${shown.toLocaleString()} / ${filtered.length.toLocaleString()}${suffix} rows`;
+  const btn=$('moreBtn');
+  if(shown<filtered.length){
+    btn.style.display='block';
+    const nextCount=Math.min(PAGE_SIZE,filtered.length-shown);
+    btn.textContent=`Show next ${nextCount.toLocaleString()} rows`;
+  }else{
+    btn.style.display='none';
+  }
+}
+
+function ensureTableHeader(){
+  const table=$('csvTable');
+  if(!table.tHead){
+    table.innerHTML=`<thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody></tbody>`;
+  }
+}
+
+function renderSlice(reset=false){
+  if(!headers.length)return;
+  const table=$('csvTable');
+  if(reset){
+    shown=0;
+    table.innerHTML=`<thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody></tbody>`;
+  }else{
+    ensureTableHeader();
+  }
+  const tbody=table.querySelector('tbody');
+  const next=filtered.slice(shown,shown+PAGE_SIZE);
+  if(next.length){
+    const html=next.map(r=>`<tr>${headers.map((_,i)=>`<td>${esc(r[i])}</td>`).join('')}</tr>`).join('');
+    tbody.insertAdjacentHTML('beforeend',html);
+    shown+=next.length;
+  }
+  updateControls();
+}
+
+function applyFilter(q=''){
+  activeTerm=q.trim().toLowerCase();
+  filtered=activeTerm?rows.filter(r=>rowMatches(r,activeTerm)):rows;
+  renderSlice(true);
+}
+
+async function openTextStream(response){
+  if(!response.body)throw new Error('Streaming not supported in this browser');
+  const rawReader=response.body.getReader();
+  const initialChunks=[];
+  let initialLen=0;
+  let done=false;
+  while(initialLen<2&&!done){
+    const res=await rawReader.read();
+    if(res.done){done=true;break;}
+    if(res.value&&res.value.byteLength){
+      initialChunks.push(res.value);
+      initialLen+=res.value.byteLength;
+    }
+  }
+  const header=new Uint8Array(Math.min(2,initialLen));
+  let offset=0;
+  for(const chunk of initialChunks){
+    const take=Math.min(chunk.byteLength,header.length-offset);
+    header.set(chunk.subarray(0,take),offset);
+    offset+=take;
+    if(offset>=header.length)break;
+  }
+  const isGzip=header.length>=2&&header[0]===0x1f&&header[1]===0x8b;
+  if(isGzip&&!('DecompressionStream'in window)){
+    throw new Error('Browser lacks gzip decompression support');
+  }
+
+  let byteStream=new ReadableStream({
+    start(controller){
+      for(const chunk of initialChunks)controller.enqueue(chunk);
+      if(done)controller.close();
+    },
+    async pull(controller){
+      const res=await rawReader.read();
+      if(res.done)controller.close();
+      else controller.enqueue(res.value);
+    },
+    cancel(reason){
+      return rawReader.cancel(reason);
+    }
+  });
+  if(isGzip)byteStream=byteStream.pipeThrough(new DecompressionStream('gzip'));
+  return byteStream.pipeThrough(new TextDecoderStream()).getReader();
+}
+
+function handleBatch(lines,forcePaint=false){
+  if(!lines.length)return;
+  let addedMatches=false;
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    if(!line.trim())continue;
+    if(!headers.length){
+      headers=parseCsvLine(line);
+      ensureTableHeader();
+      continue;
+    }
+    const row=parseCsvLine(line);
+    rows.push(row);
+    if(activeTerm){
+      if(rowMatches(row,activeTerm)){
+        filtered.push(row);
+        addedMatches=true;
+      }
+    }else if(filtered!==rows){
+      filtered.push(row);
+      addedMatches=true;
+    }else{
+      addedMatches=true;
+    }
+  }
+  if(!headers.length)return;
+  if(shown<PAGE_SIZE&&(addedMatches||forcePaint)){
+    renderSlice(false);
+  }else if(forcePaint||performance.now()-lastUiUpdate>150){
+    updateControls();
+    lastUiUpdate=performance.now();
+  }
+}
+
+async function streamCsv(){
+  filtered=rows;
+  const r=await fetch('data.csv.gz');
+  if(!r.ok)throw new Error(`HTTP ${r.status}`);
+  const reader=await openTextStream(r);
+  let remainder='';
+  let batch=[];
+  let sliceStart=performance.now();
+  let firstPageRendered=false;
+
+  while(true){
+    const {value,done}=await reader.read();
+    if(done)break;
+    const text=remainder+value;
+    const lines=text.split(/\r?\n/);
+    remainder=lines.pop()??'';
+    if(!lines.length)continue;
+
+    if(!firstPageRendered){
+      // Paint header + first 25 rows immediately on first chunk without waiting for the full file.
+      const needed=PAGE_SIZE+(headers.length?0:1)-rows.length;
+      if(lines.length>=needed&&needed>0){
+        handleBatch(lines.slice(0,needed),true);
+        firstPageRendered=shown>=PAGE_SIZE;
+        batch.push(...lines.slice(needed));
+      }else{
+        handleBatch(lines,true);
+        if(shown>=PAGE_SIZE)firstPageRendered=true;
+      }
+    }else{
+      batch.push(...lines);
+    }
+
+    if(batch.length>=250||performance.now()-sliceStart>10){
+      handleBatch(batch);
+      batch=[];
+      await new Promise(resolve=>setTimeout(resolve,0));
+      sliceStart=performance.now();
+    }
+  }
+
+  if(remainder.trim())batch.push(remainder);
+  loading=false;
+  if(batch.length)handleBatch(batch,true);
+  else if(!headers.length)$('count').textContent='Empty dataset';
+  else updateControls();
+}
+
+streamCsv().catch(()=>{
+  loading=false;
+  $('count').textContent='data.csv.gz unavailable';
+});
+
+let timer=null;
+$('filter').oninput=e=>{
+  clearTimeout(timer);
+  timer=setTimeout(()=>applyFilter(e.target.value),150);
+};
+$('moreBtn').onclick=()=>renderSlice(false);
+</script>
+</body>
+</html>

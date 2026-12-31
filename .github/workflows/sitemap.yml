@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   sitemap_job:
@@ -100,9 +99,16 @@ jobs:
           Path("sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
 
-      - name: Create Pull Request
+      - name: Commit and push updated sitemap.xml
         if: steps.changes.outputs.run == 'true'
-        uses: peter-evans/create-pull-request@v8
-        with:
-          title: "Automated sitemap update"
-          body: "Automated clean-URL sitemap.xml update (excludes 404.html and noindex pages)."
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- sitemap.xml; then
+            echo "sitemap.xml is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          git commit -m "Automated sitemap update"
+          git push origin HEAD:master

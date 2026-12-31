@@ -9,8 +9,8 @@ from urllib.parse import urlparse
 
 SKIP_DIRS = {".git", ".github", "dist", "src-tauri", "node_modules"}
 SKIP_FILES = {
-    ("Phinance", "data.csv"),
-    ("Phinance", "data.csv.gz"),
+    ("Tools", "data.csv"),
+    ("Tools", "data.csv.gz"),
 }
 
 SCRIPT_RE = re.compile(
@@ -41,7 +41,7 @@ def bundle(root: Path = Path("."), dist: Path = Path("dist"), dry_run: bool = Fa
             continue
         dest = dist / item.name
         if item.is_dir():
-            shutil.copytree(item, dest, ignore=_ignore)
+            shutil.copytree(item, dest, ignore=_ignore, dirs_exist_ok=True)
         else:
             shutil.copy2(item, dest)
 
