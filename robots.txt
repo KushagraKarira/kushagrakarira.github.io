@@ -1,3 +1,7 @@
 User-agent: *
 Disallow:
 Sitemap: https://kushagrakarira.com/sitemap.xml
+
+# LLM-friendly site index and full text
+# https://kushagrakarira.com/llms.txt
+# https://kushagrakarira.com/llms-full.txt

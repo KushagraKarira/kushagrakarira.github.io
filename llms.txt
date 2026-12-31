@@ -1,0 +1,67 @@
+# Kushagra Karira
+
+> Personal website, writing archive, and offline-first browser tools by Kushagra Karira (Developer, Designer & MBA).
+
+This is a static HTML/CSS/JS site hosted on GitHub Pages (`https://kushagrakarira.com`) and packaged as both a Progressive Web App (network-first with offline cache) and Tauri v2 desktop builds (Windows `.exe` and Linux `.AppImage`). Typography (`Inter`), client-side JS libraries (`/vendor/`), airport lookup data, Indian Nifty 50 stock snapshots, FX rates, and pinned METAR/TAF snapshots are self-hosted and updated via GitHub Actions.
+
+## Core Pages
+
+- [Home](https://kushagrakarira.com/): Profile, offerings, offline app downloads, and contact links.
+- [About](https://kushagrakarira.com/about): Background, site architecture, hosting, credits, and disclosures.
+- [Tools](https://kushagrakarira.com/Tools): Unified hub for browser utilities and Phinance finance tools.
+- [Blog](https://kushagrakarira.com/Blog): Index of stories, thoughts, guides, and poems.
+- [Gallery](https://kushagrakarira.com/Gallery): Graphic design and vector artwork.
+
+## Tools
+
+- [Dashboard](https://kushagrakarira.com/Tools/home): Second-monitor dashboard with live clock, astronomy, mini calendar, official METAR/TAF snapshot (`Tools/metar.json`) with Open-Meteo weather/AQI fallback, airport lookup (`Tools/icao.csv`), world clocks, FX calculator, Pomodoro timer, inline tasks, and scratchpad.
+- [MD2PDF](https://kushagrakarira.com/Tools/MD): Client-side Markdown editor with YAML frontmatter, multi-draft support, find/replace, outline, and crisp Vector PDF export via `window.print()`.
+- [PDF Studio](https://kushagrakarira.com/Tools/PDF): Local browser-based PDF toolkit to merge, split, reorder, rotate, compress, watermark, and edit PDFs.
+- [ChatLinker](https://kushagrakarira.com/Tools/ChatLinker): Send WhatsApp messages via `wa.me` without saving contacts.
+- [Stock Prices](https://kushagrakarira.com/Tools/stoks): Indian Nifty 50 (NSE) stock price snapshots and quote lookup.
+- [Balance Sheet](https://kushagrakarira.com/Tools/balance-sheet): Indian Nifty 50 (NSE) company balance sheet lookup.
+- [New Companies](https://kushagrakarira.com/Tools/new): Searchable Indian new companies dataset viewer (`Tools/data.csv.gz`, inflated client-side).
+- [Exchange Rates](https://kushagrakarira.com/Tools/moni): Currency conversion chain matrix backed by `Tools/fx-rates.json`.
+- [UPI QR Code Generator](https://kushagrakarira.com/Tools/UPI): Generate, download, and share custom `upi://pay` payment QR codes locally.
+
+## Writing
+
+- [Hello World !!](https://kushagrakarira.com/Blog/Hello): First blog post on building this static site.
+- [The Store Run by Ghost](https://kushagrakarira.com/Blog/CityTale1): Urban legend and dream story about a nocturnal electronics repair shop.
+- [What is Truth?](https://kushagrakarira.com/Blog/CityTale2): Dream-inspired story of a shopkeeper's safe, loyalty, and hidden letters.
+- [Atlas: Best Friends](https://kushagrakarira.com/Blog/Atlas): Speculative tale of travellers, the goddess clan, and Synchronous TPDD.
+- [Gods Within](https://kushagrakarira.com/Blog/Gods): Reflections on the Upanishads, Dwarka, and unexpected encounters.
+- [Book of Powers](https://kushagrakarira.com/Blog/Truth): Reflections on Tat Tvam Asi, non-duality, belief, and reality.
+- [The Future of Internet](https://kushagrakarira.com/Blog/Internet): Ad-blocking with uBlock/Private DNS and privacy-respecting services.
+- [The Overview Effect](https://kushagrakarira.com/Blog/Overview): Reflections on metadata surveillance, data breaches, and digital logs.
+- [Packing for Travel](https://kushagrakarira.com/Blog/Packing): Travel packing guide and go-bag checklist tested across 30+ cities.
+- [Travel](https://kushagrakarira.com/Blog/Travel): Budget travel principles on food, CouchSurfing, and hitchhiking.
+- [Starting a Garden](https://kushagrakarira.com/Blog/Garden): Eight beginner gardening tips covering soil, watering, and seasonal planting.
+- [Stress Relief](https://kushagrakarira.com/Blog/DStress): Practical strategies for relieving stress and beating anxiety.
+
+## Poems
+
+- [Once Again In Eternity](https://kushagrakarira.com/Blog/OnceAainInEternity): Poem.
+- [Resurrected](https://kushagrakarira.com/Blog/Resurrected): Poem.
+- [Filling Emptiness](https://kushagrakarira.com/Blog/FillingEmptyness): Poem.
+- [Ragnarök's Mercy](https://kushagrakarira.com/Blog/Mercy): Poem.
+- [One For Truth](https://kushagrakarira.com/Blog/OneForTruth): Poem.
+- [Entangled](https://kushagrakarira.com/Blog/Entangled): Poem.
+
+## Optional
+
+- [Full Text (llms-full.txt)](https://kushagrakarira.com/llms-full.txt): Single-file Markdown version containing About, Tools, Gallery, and all blog posts and poems.
+- [Sitemap](https://kushagrakarira.com/sitemap.xml): Full clean-URL XML sitemap.
+- [FX Rates Snapshot](https://kushagrakarira.com/Tools/fx-rates.json): Daily weekday USD-base FX rates JSON.
+- [METAR/TAF Snapshot](https://kushagrakarira.com/Tools/metar.json): Scheduled official METAR/TAF reports for 21 pinned airports.
+- [Nifty 50 Quotes Snapshot](https://kushagrakarira.com/Tools/india-stocks.json): Scheduled NSE Nifty 50 stock price snapshot.
+- [Nifty 50 Balance Sheets Snapshot](https://kushagrakarira.com/Tools/india-balance-sheets.json): Scheduled NSE Nifty 50 balance sheet snapshot.
+- [Airports Reference](https://kushagrakarira.com/Tools/icao.csv): 7,864 ICAO/IATA airports with coordinates.
+- [Project Debloat (Linux)](https://github.com/KushagraKarira/Debloat): Open-source Linux debloat utility.
+- [AdminWorks](https://github.com/KushagraKarira/AdminWorks/releases/latest/download/AdminWorks.exe): Windows admin utility release.
+- [Calibre.appimage](https://github.com/KushagraKarira/calibre-appimage/releases/latest): Calibre AppImage releases.
+- [Offline App Releases](https://github.com/KushagraKarira/kushagrakarira.github.io/releases/latest): Tauri v2 desktop builds of this site.
+- [GitHub](https://github.com/kushagrakarira): `@kushagrakarira`
+- [Mastodon](https://mastodon.social/@kushagrakarira): `kushagrakarira@mastodon.social`
+- [Contact](mailto:admin@kushagrakarira.com): `admin@kushagrakarira.com`
+- [PGP Key](https://kushagrakarira.com/root/KushagraKarira.asc): Fingerprint `1F03DAF93C576E12`

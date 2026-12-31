@@ -129,7 +129,6 @@ input[type=range]{width:100%;padding:0;min-height:16px;accent-color:var(--accent
     <span id="netStatus" class="mono dim" style="font-size:.72em;white-space:nowrap"><span class="dot open"></span>Online</span>
     <button type="button" id="btnBackup" title="Export workspace backup">Backup</button>
     <button type="button" id="btnRestore" title="Restore workspace from backup file">Restore</button>
-    <button type="button" id="gpsBtn" class="suggested" title="Detect Device Location">GPS</button>
     <button type="button" id="wakeBtn" title="Keep screen awake">Wake</button>
     <button type="button" id="fsBtn" title="Fullscreen (F)">⛶</button>
   </div>
@@ -764,22 +763,11 @@ function setCoords(lat,lon,city,src,hintIcao=''){
     icao:hintIcao||(ap?ap.icao:'LOCAL'),iata:hintIcao&&hintIcao!==ap?.icao?'—':(ap?ap.iata:'—'),
     name:hintIcao&&hintIcao!==ap?.icao?(city||`${hintIcao} Airport`):(ap?ap.name:`${city||'Local'} Coordinates`),lat,lon,
     elevFt:ap?ap.elevFt:0,
-    tz:src.includes('Device')?-new Date().getTimezoneOffset():(ap?(ap.tzName?tzOffsetMin(new Date(),ap.tzName,ap.tz):ap.tz):Math.round(lon/15*2)*30),
+    tz:ap?(ap.tzName?tzOffsetMin(new Date(),ap.tzName,ap.tz):ap.tz):Math.round(lon/15*2)*30,
     src
   };
   saveLocation();
   const n=localNow();st.sim=false;st.simMin=n.getHours()*60+n.getMinutes();$('scrubber').value=st.simMin;rebuild();
-}
-
-function detectGps(){
-  $('locMeta').textContent='Locating device…';
-  if('geolocation'in navigator){
-    navigator.geolocation.getCurrentPosition(p=>{
-      setCoords(p.coords.latitude,p.coords.longitude,'','Device GPS');
-      fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&localityLanguage=en`)
-        .then(r=>r.ok?r.json():null).then(d=>{if(d?.city){loc.city=[d.city,d.principalSubdivision].filter(Boolean).join(', ');saveLocation();st.lastMetarKey='';render();}}).catch(()=>{});
-    },()=>{$('locMeta').textContent='Location permission denied — use search';},{timeout:6000});
-  }else{$('locMeta').textContent='Geolocation unavailable — use search';}
 }
 
 function wmoToMetar(code){
@@ -1160,7 +1148,6 @@ window.addEventListener('DOMContentLoaded',()=>{
     if(f)importBackup(f);
   });
 
-  $('gpsBtn').onclick=detectGps;
   $('fsBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.();};
   $('wakeBtn').onclick=async()=>{
     if(!('wakeLock'in navigator)){$('wakeBtn').textContent='N/A';return;}
